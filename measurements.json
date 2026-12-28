@@ -1,0 +1,247 @@
+{
+  "sample": "violin / O81A, 8 GB + 256 GB",
+  "date": "2026-12-28",
+  "android_build": "OS4.0.6.0.XOTCNXM",
+  "physical_banks_exclusive": [
+    [
+      "0x0",
+      "0xc0000000"
+    ],
+    [
+      "0x100000000",
+      "0x200000000"
+    ],
+    [
+      "0x800000000",
+      "0x840000000"
+    ]
+  ],
+  "bank1_guard_exclusive": [
+    "0x1ffffe000",
+    "0x200000000"
+  ],
+  "bank2_guard_exclusive": [
+    "0x83fffe000",
+    "0x840000000"
+  ],
+  "android_cma_one_boot": [
+    {
+      "pool": "linux,cma",
+      "MiB": 108,
+      "bank": 0
+    },
+    {
+      "pool": "rsv_mem_wifi_page_pool",
+      "MiB": 84,
+      "bank": 0
+    },
+    {
+      "pool": "xring_heap_cpa",
+      "MiB": 256,
+      "bank": 2
+    },
+    {
+      "pool": "xring_heap_drm",
+      "MiB": 76,
+      "bank": 2
+    },
+    {
+      "pool": "xring_isp_faceid",
+      "MiB": 240,
+      "bank": 2
+    },
+    {
+      "pool": "xring_npu_dym_run",
+      "MiB": 32,
+      "bank": 0
+    },
+    {
+      "pool": "xring_pvm",
+      "MiB": 4,
+      "bank": 2
+    },
+    {
+      "pool": "xring_tui_display",
+      "MiB": 60,
+      "bank": 2
+    },
+    {
+      "pool": "xring_tui_font",
+      "MiB": 20,
+      "bank": 2
+    }
+  ],
+  "lu2": {
+    "block_bytes": 4096,
+    "blocks": 64495616,
+    "gpt_entries_used": 80,
+    "boot_b_bytes": 100663296,
+    "userdata": {
+      "first_lba": 3138056,
+      "last_lba": 64495607,
+      "bytes": 251320532992
+    }
+  },
+  "qemu_only": {
+    "uefi_window_exclusive": [
+      "0x100000000",
+      "0x1f0000000"
+    ],
+    "xnu_window_exclusive": [
+      "0x100000000",
+      "0x1c0000000"
+    ],
+    "uefi_bytes": 4026531840,
+    "xnu_bytes": 3221225472,
+    "hand_off_checks": 10,
+    "native_xnu": "image4 interface not available @kern_trustcache.c:592",
+    "v4_round_trip_xnu": "image4 interface not available @kern_trustcache.c:592"
+  },
+  "earlier_probe": {
+    "uefi_window_MiB": 3072,
+    "cases": [
+      {
+        "case": "original",
+        "result": "UNRESOLVED_DYNAMIC",
+        "stub_reached": false
+      },
+      {
+        "case": "control",
+        "result": "SIM_WINDOW_CLEAR",
+        "stub_reached": true
+      },
+      {
+        "case": "handoff",
+        "result": "BAD_HANDOFF",
+        "stub_reached": false
+      },
+      {
+        "case": "header",
+        "result": "HEADER_OVERLAP",
+        "stub_reached": false
+      },
+      {
+        "case": "fixed",
+        "result": "FIXED_OVERLAP",
+        "stub_reached": false
+      },
+      {
+        "case": "other_sku",
+        "result": "INVALID_BANKS",
+        "stub_reached": false
+      },
+      {
+        "case": "no_memory",
+        "result": "MISSING_LAYOUT",
+        "stub_reached": false
+      },
+      {
+        "case": "unbounded",
+        "result": "UNBOUNDED_POOL",
+        "stub_reached": false
+      },
+      {
+        "case": "truncated",
+        "result": "INVALID_FDT",
+        "stub_reached": false
+      },
+      {
+        "case": "end_at_base",
+        "result": "SIM_WINDOW_CLEAR",
+        "stub_reached": true
+      },
+      {
+        "case": "map_alignment",
+        "result": "BAD_MAP_LAYOUT",
+        "stub_reached": false
+      },
+      {
+        "case": "map_bad_end",
+        "result": "BAD_MAP_TERMINATOR",
+        "stub_reached": false
+      },
+      {
+        "case": "map_missing_end",
+        "result": "NO_MAP_TERMINATOR",
+        "stub_reached": false
+      },
+      {
+        "case": "map_boundary",
+        "result": "BAD_HEADER_RESERVATION",
+        "stub_reached": false
+      },
+      {
+        "case": "dtb_overlap",
+        "result": "DTB_OVERLAP",
+        "stub_reached": false
+      },
+      {
+        "case": "initrd_overlap",
+        "result": "INITRD_OVERLAP",
+        "stub_reached": false
+      },
+      {
+        "case": "initrd_partial",
+        "result": "INITRD_OVERLAP",
+        "stub_reached": false
+      },
+      {
+        "case": "initrd_missing_end",
+        "result": "BAD_INITRD",
+        "stub_reached": false
+      },
+      {
+        "case": "initrd_backwards",
+        "result": "BAD_INITRD",
+        "stub_reached": false
+      },
+      {
+        "case": "initrd_rounding",
+        "result": "BAD_INITRD",
+        "stub_reached": false
+      },
+      {
+        "case": "initrd_cross_dtb",
+        "result": "INITRD_DTB_CONFLICT",
+        "stub_reached": false
+      },
+      {
+        "case": "initrd_normal32",
+        "result": "UNRESOLVED_DYNAMIC",
+        "stub_reached": false
+      },
+      {
+        "case": "initrd_normal64",
+        "result": "UNRESOLVED_DYNAMIC",
+        "stub_reached": false
+      }
+    ]
+  },
+  "latest_probe": {
+    "uefi_window_MiB": 3840,
+    "repeated_cases_with_same_results": 23,
+    "additional_cases": [
+      {
+        "case": "android_unmodified",
+        "result": "UNRESOLVED_DYNAMIC",
+        "stub_reached": false
+      },
+      {
+        "case": "android_collision",
+        "result": "FIXED_OVERLAP",
+        "stub_reached": false
+      },
+      {
+        "case": "android_snapshot",
+        "result": "SIM_WINDOW_CLEAR",
+        "stub_reached": true
+      }
+    ]
+  },
+  "android_userspace_only": {
+    "runtime_fdt": "UNRESOLVED_DYNAMIC",
+    "window_MiB": 3840,
+    "observed_snapshot": "PASS",
+    "uefi_boot_tested": false
+  }
+}
