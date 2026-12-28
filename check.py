@@ -49,6 +49,12 @@ def check(data):
     size = (ud["last_lba"] - ud["first_lba"] + 1) * lu["block_bytes"]
     require(size == ud["bytes"] == 251320532992, "Inclusive LBA arithmetic")
     print(f"userdata {size:,} bytes ({size / (1 << 30):.2f} GiB) | boot_b 96 MiB")
+    second = data["second_readback"]
+    require(second["second_usb_read_bytes"] == lu["boot_b_bytes"], "USB readback length")
+    require(len(second["pc_buffer_tests"]) == 5 and all(second["pc_buffer_tests"].values()),
+            "PC buffer test summary")
+    require(not second["recovery_on_tablet_tested"] and not second["partition_write"],
+            "Readback test scope")
 
     probe = data["earlier_probe"]
     rows = probe["cases"]

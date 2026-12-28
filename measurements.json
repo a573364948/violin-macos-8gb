@@ -317,5 +317,20 @@
     "physical_run": false,
     "early_slot_recovery_proven": false,
     "flash_ready": false
+  },
+  "second_readback": {
+    "second_usb_read_bytes": 100663296,
+    "host_backup_equals_usb": true,
+    "owner_backup_equals_usb": true,
+    "signed_stock_equals_usb": true,
+    "recovery_on_tablet_tested": false,
+    "partition_write": false,
+    "pc_buffer_tests": {
+      "truncated_input_rejected": true,
+      "changed_input_rejected": true,
+      "partial_copy_mismatch_detected": true,
+      "full_restore_byte_equal": true,
+      "neighbour_blocks_unchanged": true
+    }
   }
 }

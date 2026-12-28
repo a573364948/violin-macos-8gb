@@ -2,7 +2,7 @@
 
 [中文](README.md) · [Measurements](measurements.json) · [Offline check](check.py) · [Compare devices](https://github.com/a573364948/violin-macos-8gb/issues/1)
 
-**2026-12-28 · Xiaomi Pad 7S Pro 12.5 · XRING O1 · violin / O81A**
+**2026-12-28 13:11 UTC · Xiaomi Pad 7S Pro 12.5 · XRING O1 · violin / O81A**
 
 On one tablet running Android 17 (`OS4.0.6.0.XOTCNXM`), we measured physical memory, contiguous memory allocations (CMA) and storage geometry. On a PC, we exercised the UEFI handoff and a source-built XNU kernel in QEMU. **A cold boot of this UEFI on the tablet, XNU on hardware, recovery after a custom boot, and the macOS desktop are all unverified.** This independent report contains no flashable images.
 
@@ -19,6 +19,8 @@ The [upstream board profile](https://github.com/liang1228/UniXNU-violin/blob/a09
 The unmodified runtime FDT had 46 reserved-memory nodes. Six pools totaling 656 MiB could overlap our candidate window under their allocation constraints. Linux actually placed all six in Bank 2 on this boot. All nine CMA pools together accounted for 880 MiB. An ARM64 checker running under Android reported unresolved dynamic ranges with the FDT alone, then found no conflict in the 3.75 GiB window with the measured locations added. Future boots and firmware reservations still need independent checks.
 
 Both GPT copies agreed on 80 used entries. At 4096 bytes per logical block, the inclusive userdata LBAs 3,138,056 through 64,495,607 give 251,320,532,992 bytes (234.06 GiB). The upstream last LBA exceeds this device's LU2. The full 96 MiB boot_b readback matched our backup and the verified stock image. The upstream [Stage 8D script](https://github.com/liang1228/UniXNU-violin/blob/a098e1f93b9424e20e7449a4d91c9d0248af3c5b/scripts/stage8d/run_live_stage8d.py#L130-L207) assumes a different storage layout and includes writes. A timeout can exit before restoration.
+
+A second USB read of all 100,663,296 bytes of `boot_b` matched two backups and the verified stock image byte for byte. A restore rehearsal **in a PC memory buffer only** detected truncated input, changed input and partial copies. The complete copy matched and left adjacent blocks intact. This check involved no tablet partition writes, reboots or slot changes.
 
 ## Firmware build and QEMU results
 
