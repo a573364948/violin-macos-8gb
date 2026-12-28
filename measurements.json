@@ -217,27 +217,6 @@
       }
     ]
   },
-  "latest_probe": {
-    "uefi_window_MiB": 3840,
-    "repeated_cases_with_same_results": 23,
-    "additional_cases": [
-      {
-        "case": "android_unmodified",
-        "result": "UNRESOLVED_DYNAMIC",
-        "stub_reached": false
-      },
-      {
-        "case": "android_collision",
-        "result": "FIXED_OVERLAP",
-        "stub_reached": false
-      },
-      {
-        "case": "android_snapshot",
-        "result": "SIM_WINDOW_CLEAR",
-        "stub_reached": true
-      }
-    ]
-  },
   "android_userspace_only": {
     "runtime_fdt": "UNRESOLVED_DYNAMIC",
     "window_MiB": 3840,
@@ -268,5 +247,75 @@
     "prelinked": false,
     "abi_verified": false,
     "runtime_verified": false
+  },
+  "snapshot_probe": {
+    "uefi_window_MiB": 3840,
+    "repeated_cases_with_same_results": 23,
+    "additional_cases": [
+      {
+        "case": "android_unmodified",
+        "result": "UNRESOLVED_DYNAMIC",
+        "stub_reached": false
+      },
+      {
+        "case": "android_collision",
+        "result": "FIXED_OVERLAP",
+        "stub_reached": false
+      },
+      {
+        "case": "android_snapshot",
+        "result": "SIM_WINDOW_CLEAR",
+        "stub_reached": true
+      }
+    ]
+  },
+  "pre_handoff_probe": {
+    "qemu_only": true,
+    "uefi_window_MiB": 3840,
+    "excluded_case": "handoff",
+    "repeated_cases_with_same_results": 25,
+    "marker_locations": 8,
+    "additional_cases": [
+      {
+        "case": "entry_zero",
+        "result": "INVALID_SOURCE",
+        "stub_reached": false
+      },
+      {
+        "case": "entry_unaligned",
+        "result": "INVALID_SOURCE",
+        "stub_reached": false
+      },
+      {
+        "case": "entry_wrap",
+        "result": "INVALID_SOURCE",
+        "stub_reached": false
+      },
+      {
+        "case": "entry_outside",
+        "result": "INVALID_SOURCE",
+        "stub_reached": false
+      },
+      {
+        "case": "entry_alias",
+        "result": "PREFIX_ALIAS",
+        "stub_reached": false
+      },
+      {
+        "case": "entry_clobber",
+        "result": "SENTINEL_MISMATCH",
+        "stub_reached": false
+      }
+    ]
+  },
+  "hardware_target_build": {
+    "bytes": 4194304,
+    "fv_header_checksum_ok": true,
+    "fv_files_checked": 34,
+    "bootshim_included": false,
+    "runtime_guard_included": false,
+    "physical_run": false,
+    "early_slot_recovery_proven": false,
+    "flash_ready": false
   }
 }

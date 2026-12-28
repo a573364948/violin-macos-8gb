@@ -24,13 +24,17 @@ Both GPT copies agreed on 80 used entries. At 4096 bytes per logical block, the 
 
 The separate hardware-target build produced a 4 MiB UEFI firmware image with `PcdViolinQemuTest=0` and a 3.75 GiB memory window. It has not been tested on the tablet. A timed reset alone cannot establish that Android will boot again.
 
-The 10-vCPU simulation used a 3 GiB XNU window **within** a 3.75 GiB UEFI window. The test stub passed 10 handoff checks. The latest memory probe produced 23 expected stops and 3 handoffs across 26 cases. It repeated the earlier 23 cases from the 3 GiB UEFI run with identical outcomes, including two synthetic handoffs. Three new cases tested the Android snapshot.
+The 10-vCPU simulation used a 3 GiB XNU window **within** a 3.75 GiB UEFI window. The test stub passed 10 handoff checks. The snapshot probe produced 23 expected stops and 3 handoffs across 26 cases. It repeated the earlier 23 cases from the 3 GiB UEFI run with identical outcomes, including two synthetic handoffs. Three new cases tested the Android snapshot.
 
 | Input | Result |
 |---|---|
 | Unmodified runtime FDT | Stopped with `UNRESOLVED_DYNAMIC` |
 | Deliberate overlap | Stopped with `FIXED_OVERLAP` |
 | Replay using this boot's measured allocations | Reached the handoff stub with `SIM_WINDOW_CLEAR` |
+
+The latest QEMU experiment moved the check ahead of BootShim's handoff record write. It repeated 25 of the 26 cases, dropped the check that requires an existing handoff record, and added six entry checks. **28 of 31 cases stopped as expected and 3 reached the stub.** Eight selected marker locations were intact before and after the check in 30 cases. One deliberately corrupted marker was detected in the remaining case. This samples specific locations only.
+
+We checked the volume header checksum and 34 internal files of the hardware-target firmware. The file excludes BootShim and the emulated early check. Booting Android again also depends on a separate slot-return application.
 
 Target profile: `macos-27.3-26C5035r`. Direct and Android v4 round-trip tests of the source-built Darwin 25.5.0 kernel both stopped at `image4 interface not available @kern_trustcache.c:592`. The build skipped extension prelinking. The separate inventory of 73 dependencies (72 executable entries and one configuration-only entry) does not establish runtime registration. [UniXNU #458](https://github.com/UniXNU/UniXNU/issues/458) describes a later failure.
 

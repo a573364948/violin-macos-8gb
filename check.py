@@ -59,7 +59,7 @@ def check(data):
     require({r["case"] for r in rows if r["stub_reached"]} == {"control", "end_at_base"},
             "Unexpected handoff")
     print("Earlier 3 GiB probe | 21 stops and 2 synthetic handoffs")
-    latest = data["latest_probe"]
+    latest = data["snapshot_probe"]
     require(latest["uefi_window_MiB"] == 3840, "New probe window")
     require(latest["repeated_cases_with_same_results"] == len(rows), "Repeated cases")
     extra = latest["additional_cases"]
@@ -68,7 +68,17 @@ def check(data):
         ("android_collision", "FIXED_OVERLAP", False),
         ("android_snapshot", "SIM_WINDOW_CLEAR", True),
     ], "Android replay cases")
-    print("Latest 3.75 GiB probe | 23 stops and 3 handoffs including 1 snapshot replay")
+    print("3.75 GiB snapshot probe | 23 stops and 3 handoffs including 1 snapshot replay")
+    early = data["pre_handoff_probe"]
+    common = [r for r in rows + extra if r["case"] != early["excluded_case"]]
+    require(len(common) == early["repeated_cases_with_same_results"] == 25,
+            "Pre-handoff repeated case count")
+    combined = common + early["additional_cases"]
+    require(early["qemu_only"] and early["marker_locations"] == 8 and
+            early["excluded_case"] == "handoff" and len(combined) == 31 and
+            len({r["case"] for r in combined}) == 31 and
+            sum(r["stub_reached"] for r in combined) == 3, "Pre-handoff case summary")
+    print("Pre-handoff probe | 28 stops and 3 handoffs | 8 sampled locations")
     static = data["static_name_check"]
     full = static["full_collection"]
     require(static["listed_components"] == static["executable_entries"] +
