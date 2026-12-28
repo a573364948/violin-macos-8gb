@@ -1,0 +1,246 @@
+{
+  "scope": "Synthetic CPU and watchdog controls only. No Xiaomi hardware, Android, slot operations, UEFI or Apple binaries.",
+  "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+  "script_sha256": "6eb0ae9446ab31bba4470eb3f5735c396f6b4b3b670de8e6520737b2c37112b6",
+  "cases_passed": 13,
+  "cases": [
+    {
+      "test": "icc_none",
+      "machine": "none,memory-backend=ram0",
+      "cores": 1,
+      "cpu": "cortex-a72",
+      "ram": "128M",
+      "probe_sha256": "43db2ef953a688455862ff0ee50fd7342aee1e463d6493ca51542d66ae466ee4",
+      "events": [],
+      "marker": "0xeeee",
+      "pass": true,
+      "esr": "0x2000000",
+      "fault_offset": "0x70",
+      "fault_instruction": "mrs x0, ICC_SRE_EL1"
+    },
+    {
+      "test": "icc_gic2",
+      "machine": "virt,gic-version=2,secure=on,virtualization=on",
+      "cores": 1,
+      "cpu": "cortex-a72",
+      "ram": "512M",
+      "probe_sha256": "d9544077ba1d175ba6583222e40996f3723ccaafb3ad1a450d4a2747dcb10811",
+      "events": [],
+      "marker": "0xeeee",
+      "pass": true,
+      "esr": "0x2000000",
+      "fault_offset": "0x70",
+      "fault_instruction": "mrs x0, ICC_SRE_EL1"
+    },
+    {
+      "test": "icc_gic3_1",
+      "machine": "virt,gic-version=3,secure=on,virtualization=on",
+      "cores": 1,
+      "cpu": "cortex-a72",
+      "ram": "7G",
+      "probe_sha256": "d9544077ba1d175ba6583222e40996f3723ccaafb3ad1a450d4a2747dcb10811",
+      "events": [],
+      "marker": "0xfeed",
+      "pass": true,
+      "icc_sre_el1": 7,
+      "virt_typer": [
+        "0x37a0408",
+        "0x1000011"
+      ],
+      "xring_addresses_in_flat_ram": [
+        0,
+        0
+      ]
+    },
+    {
+      "test": "icc_gic3_10",
+      "machine": "virt,gic-version=3,secure=on,virtualization=on",
+      "cores": 10,
+      "cpu": "cortex-a72",
+      "ram": "7G",
+      "probe_sha256": "d9544077ba1d175ba6583222e40996f3723ccaafb3ad1a450d4a2747dcb10811",
+      "events": [],
+      "marker": "0xfeed",
+      "pass": true,
+      "icc_sre_el1": 7,
+      "virt_typer": [
+        "0x37a0408",
+        "0x1000001"
+      ],
+      "xring_addresses_in_flat_ram": [
+        0,
+        0
+      ]
+    },
+    {
+      "test": "smc_reset",
+      "machine": "none,memory-backend=ram0",
+      "cores": 1,
+      "cpu": "cortex-a72,psci-conduit=1",
+      "ram": "128M",
+      "probe_sha256": "cbe8e19799d3398e6f268d5577bd4092f362f87eb8ef2011c0af2e9b640e664c",
+      "events": [
+        [
+          "RESET",
+          {
+            "guest": true,
+            "reason": "guest-reset"
+          }
+        ]
+      ],
+      "marker": "0xcdef",
+      "pass": true
+    },
+    {
+      "test": "smc_no_loader",
+      "machine": "none,memory-backend=ram0",
+      "cores": 1,
+      "cpu": "cortex-a72,psci-conduit=1",
+      "ram": "128M",
+      "probe_sha256": "cbe8e19799d3398e6f268d5577bd4092f362f87eb8ef2011c0af2e9b640e664c",
+      "events": [
+        [
+          "RESET",
+          {
+            "guest": true,
+            "reason": "guest-reset"
+          }
+        ]
+      ],
+      "marker": "0xabcd",
+      "pass": true
+    },
+    {
+      "test": "smc_no_reboot",
+      "machine": "none,memory-backend=ram0",
+      "cores": 1,
+      "cpu": "cortex-a72,psci-conduit=1",
+      "ram": "128M",
+      "probe_sha256": "cbe8e19799d3398e6f268d5577bd4092f362f87eb8ef2011c0af2e9b640e664c",
+      "events": [
+        [
+          "SHUTDOWN",
+          {
+            "guest": true,
+            "reason": "guest-reset"
+          }
+        ]
+      ],
+      "marker": "0xabcd",
+      "pass": true,
+      "exit_status": 0
+    },
+    {
+      "test": "smc_disabled",
+      "machine": "none,memory-backend=ram0",
+      "cores": 1,
+      "cpu": "cortex-a72,psci-conduit=0",
+      "ram": "128M",
+      "probe_sha256": "cbe8e19799d3398e6f268d5577bd4092f362f87eb8ef2011c0af2e9b640e664c",
+      "events": [],
+      "marker": "0x3eee",
+      "pass": true,
+      "esr_el3": "0x5e000000",
+      "trap": "SMC received by EL3 without a QEMU PSCI reset"
+    },
+    {
+      "test": "spin_host_reset",
+      "machine": "none,memory-backend=ram0",
+      "cores": 1,
+      "cpu": "cortex-a72,psci-conduit=1",
+      "ram": "128M",
+      "probe_sha256": "d0da7866e1fba29c4f4638ab5783f7a0ef40cab42f207af72cf912c74f3334aa",
+      "events": [
+        [
+          "RESET",
+          {
+            "guest": false,
+            "reason": "host-qmp-system-reset"
+          }
+        ]
+      ],
+      "marker": "0xcdef",
+      "pass": true,
+      "before_host_reset": "0xabcd"
+    },
+    {
+      "test": "sbsa_idle",
+      "machine": "sbsa-ref",
+      "cores": 1,
+      "cpu": "cortex-a72",
+      "ram": "512M",
+      "probe_sha256": "95f50c0034ec7f1b9376a38d635cad70d1a20faa6c9172bbd781159c1fd49cf9",
+      "events": [],
+      "marker": "0xabcd",
+      "pass": true,
+      "wdt_enabled_at_first_boot": false,
+      "feed_seen": false
+    },
+    {
+      "test": "sbsa_feed",
+      "machine": "sbsa-ref",
+      "cores": 1,
+      "cpu": "cortex-a72",
+      "ram": "512M",
+      "probe_sha256": "165e7b4e5a114928b5b776843ff3204cdcd521793d7745f93a99a86b573142fb",
+      "events": [],
+      "marker": "0xabcd",
+      "pass": true,
+      "wdt_enabled_at_first_boot": true,
+      "feed_seen": true
+    },
+    {
+      "test": "sbsa_expire",
+      "machine": "sbsa-ref",
+      "cores": 1,
+      "cpu": "cortex-a72",
+      "ram": "512M",
+      "probe_sha256": "5654845bf6fb03b28b82b0623a9dfbb4a5d37d6b32e3126e33ede596053773e7",
+      "events": [
+        [
+          "WATCHDOG",
+          {
+            "action": "reset"
+          }
+        ],
+        [
+          "RESET",
+          {
+            "guest": true,
+            "reason": "guest-reset"
+          }
+        ]
+      ],
+      "marker": "0xcdef",
+      "pass": true,
+      "wdt_enabled_at_first_boot": true,
+      "feed_seen": false
+    },
+    {
+      "test": "sbsa_expire_no_reboot",
+      "machine": "sbsa-ref",
+      "cores": 1,
+      "cpu": "cortex-a72",
+      "ram": "512M",
+      "probe_sha256": "5654845bf6fb03b28b82b0623a9dfbb4a5d37d6b32e3126e33ede596053773e7",
+      "events": [
+        [
+          "WATCHDOG",
+          {
+            "action": "reset"
+          }
+        ],
+        [
+          "SHUTDOWN",
+          {
+            "guest": true,
+            "reason": "guest-reset"
+          }
+        ]
+      ],
+      "marker": null,
+      "pass": true,
+      "exit_status": 0
+    }
+  ]
+}

@@ -1,18 +1,63 @@
 # 小米平板 7S Pro 8 GB 版 · macOS 移植记录
 
-[English](README.en.md) · [测量数据](measurements.json) · [离线核对](check.py) · [同机型交流](https://github.com/a573364948/violin-macos-8gb/issues/1)
+[English](README.en.md) · [测量数据](measurements.json) · [离线核对](check.py) · [可复测的 16 项对照](experiments/README.md)
 
-**2026-12-28 21:12（北京时间）｜小米平板 7S Pro 12.5，8 GB + 256 GB，玄戒 O1，`violin` / `O81A`**
+**2026-12-28（北京时间）｜小米平板 7S Pro 12.5，8 GB + 256 GB，玄戒 O1，`violin` / `O81A`**
 
-我们在一台平板的 Android 系统内核对了内存和分区，在 QEMU 中运行了自编译的 XNU 内核。**平板尚未冷启动这套 UEFI 或 XNU，也没有进入 macOS 桌面。** 这里发布测量结果和复算工具，不提供刷机包。
+自编译的 Darwin 25.5.0 内核已经能以 `MH_FILESET` 格式在 QEMU 里运行，补齐标准构建步骤后，已进入安全扩展加载，现停在 Image4 接口未注册。模拟器里还观察到，固件发出复位请求、程序再次进入、下一次选到 A 槽是三个可以分开验证的结果。
 
-**最新联测**　把引导前检查和自编译 XNU 串在同一次 QEMU 启动中，回放实测内存分配时能进入 XNU，随后仍在 Image4 接口注册前崩溃。未改动的运行时设备树和人为冲突两组输入都在交接前停止。
+**真机仍运行原厂 Android。尚未在平板上启动自编译 UEFI 或 XNU，未验证故障后自动返回 Android，也没有进入 macOS 桌面。** 本仓库只提供脱敏结果和电脑端测试，无刷机包。
+
+## 需要社区帮助的两个问题
+
+| 问题 | 我们已看到 | 哪种资料最有帮助 |
+|---|---|---|
+| [#2 Image4 和 AMFI 注册](https://github.com/a573364948/violin-macos-8gb/issues/2) | 独立内核和完成标准构建的开源集合都进入了信任缓存初始化，两个接口指针均为空 | 同版本正常构建的检查记录，以及从发现扩展、启动到注册接口的事件顺序 |
+| [#3 菜单前卡死后能否自动回 A 槽](https://github.com/a573364948/violin-macos-8gb/issues/3) | 屏蔽中断后，固件定时器没有触发复位。独立虚拟看门狗能复位，下一槽位取决于保留的状态 | 玄戒 O1 冷启动时的看门狗计数证据，或能区分复位原因、实际启动槽位及 Android 启动完成的记录 |
+
+有其中一段资料就可以点题目回复。请注明机型、版本、测试环境和是否有人为干预。公开代码链接或已有脱敏摘要即可，无需为此刷机、切槽或制造故障。请保留正常安全检查，勿上传密钥、设备标识、原始日志、闭源组件和镜像。
+
+## 内核进展
+
+目标配置为 `macos-27.3-26C5035r`。下表中的八位字符是对应输入文件的 SHA-256 前缀。
+
+| 输入和环境 | 实际观测 |
+|---|---|
+| 独立 XNU `7280c884`，QEMU virt，8 GiB、10 个虚拟 CPU | 五个断点命中三个，顺序为扩展扫描 → 信任缓存初始化 → 崩溃。AppleImage4 和 AMFI 的注册函数均未命中，两个指针在三处均为空。终点为 `image4 interface not available @kern_trustcache.c:592` |
+| 用同批开源目标文件重新链接，独立可执行文件 `06778762` | 原参数能复现先前的 `.noctf` 文件 `9b3db427`。采用[集合链接选项](https://github.com/UniXNU/UniXNU/blob/32f40716dffe7b051b6412dc8330e80bb00a63ca/patches/xnu-12377/arm64e-threaded-starts.patch#L8-L18)后，两次重链逐字节相同，得到 451,958 条分段重定位记录和 117,457 个链式修正项 |
+| 空白页构造的双层文件头，单独测试[原版 DarwinBoot 解析器](https://github.com/UniXNU/DarwinBoot/blob/e27fa7b0708023282b7bc9850e2b913efe96b51c/DarwinBootPkg/Driver/DarwinBoot.c#L236-L284) | 内外入口地址一致，10 个错误样例全部被拒绝。这里只检查文件结构 |
+| 把 `06778762` 和一个不可执行的布局标记装入 `MH_FILESET`，QEMU 首次执行 | 出现 `vm_page_bootstrap`，随后报 `FIPS Kernel POST Failed (-2074)! @corecrypto_kext.c:342`。这一轮没有出现旧内核的 Image4 报错，复测对照 `4b0ef324` 停在同一位置 |
+| 补齐上游标准构建步骤后生成的集合 `27c62a11`，26,083,328 字节 | 出现 `Loading security extensions.`，随后命中扫描 → 信任缓存初始化 → `kern_trustcache.c:592`。两个注册函数均未命中，两个接口指针在观测点都为空 |
+
+以上模拟输入都没有载入真实的 AppleImage4 和 AMFI 扩展。重新按名称核对后，91 个依赖成员中有 82 个文件索引、7 个内核资源和 2 个仅含配置的成员。名称匹配无法证明二进制接口兼容，也无法说明扩展已执行。参见 [XNU 的扩展扫描逻辑](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/libsa/bootstrap.cpp#L505-L557)。
+
+## 菜单前复位与 A 槽回退
+
+QEMU 8.2.2 的 AArch64 virt 平台上，同一份测试固件在进入引导菜单前停住。下表为电脑端测得的时间，不能用于预测平板硬件超时。
+
+| 固件中断 | 独立虚拟看门狗 i6300esb | 观测结果 |
+|---|---|---|
+| 正常 | 关闭 | 30.063 秒，定时回调触发复位，再次进入复位入口 |
+| 屏蔽 | 关闭 | 观察 33.012 秒，未复位 |
+| 屏蔽 | 开启 | 1.302 秒，`WATCHDOG` → `RESET` → 再次进入复位入口 |
+
+另有 33 个菜单前场景，其中 25 个提前停止，5 个在 EL3 观察到复位请求，3 个到达固件入口。另测的 8 个异常场景中，6 个发出 PSCI 复位请求。各组场景有重叠，不能相加，也不能把发出请求计作恢复成功。
+
+在模拟槽位状态得以保留的三种故障中，复位后都选到了 A。丢失状态时无法判定。另一项对照中，B 仍可启动时再次选到了 B。上述实验没有访问真实存储或启动 Android。[独立复测脚本](experiments/README.md)还展示了相同的复位事件如何对应两种不同的入口执行结果。
+
+### 原厂系统只读观察
+
+- 当前和下次启动均指向 A。A、B 的 `boot` 和 `init_boot` 四个分区各自与此前摘要一致。两槽 `vendor_boot` 头的加载地址一致，设备树预留范围正好为 490,411 字节，与运行时设备树等长。B 的 `init_boot` 内存盘比 A 大 298,617 字节，B 的实际启动配置尾部尚未测得。
+- 这次**热启动**的日志区间有 17,699 字节、197 条带时间戳的记录。两次看门狗暂停后，到该区间结束未见恢复记录。Android 报告 WDT0 计数时钟为 32,764 Hz，硬件启用栏为 `?`。这些数据无法判断冷启动交接时是否仍在计数。
+- [小米驱动](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/99a9aff00a2856f065954672660bd0fe0ad0a064/xring-modules/drivers/wdt/dw_wdt.c#L242-L290)分别处理启用和解除暂停。[Mu 固件](https://github.com/microsoft/mu_basecore/blob/cfb93724a06ff86ff5ba971413368a7809ee42a5/MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c#L789-L816)在首次尝试退出启动服务时，先请求停止定时器，再核对内存映射键。这段时间内是否有独立保护仍待确认。
+
+## 为什么需要单独适配 8 GB 版
 
 上游资料写的「8 GiB XNU 窗口」，能否直接用于总内存只有 8 GiB 的平板？
 
 **不能直接套用。** 上游的 [板级配置](https://github.com/liang1228/UniXNU-violin/blob/a098e1f93b9424e20e7449a4d91c9d0248af3c5b/board.toml) 从第二段内存起点划出 11.75 GiB 给 UEFI。我们这台平板的第二段总共只有 4 GiB，末尾还有 8 KiB 保护区。
 
-## 真机与模拟器分别做到了哪一步
+## 前期测量和联测基线
 
 | 环境 | 已核实的结果 | 还缺什么 |
 |---|---|---|
@@ -45,9 +90,9 @@
 
 **B 槽复核。** 第二次从平板完整读回 `boot_b`，100,663,296 字节与两份备份及已校验的原厂镜像逐字节一致。恢复演练只在电脑内存中进行。截断、改动和不完整复制都被识别，完整复制后内容一致，相邻块未变化。这次复核未写入平板分区、重启或切槽。
 
-## 怎样理解测试结果
+## 前期引导检查和独立内核测试
 
-**最新一轮把检查提前到 BootShim 写入交接记录之前。** QEMU 中的 31 个场景均符合预期，28 个停止，3 个进入交接测试程序。检查程序在 8 处预放标记，覆盖固件、日志、交接记录和载荷区域。30 个场景的标记在检查前后都完整，另 1 个故意破坏标记的场景被识别并停止。这项检查只覆盖选定位置。
+**第三轮把检查提前到 BootShim 写入交接记录之前。** QEMU 中的 31 个场景均符合预期，28 个停止，3 个进入交接测试程序。检查程序在 8 处预放标记，覆盖固件、日志、交接记录和载荷区域。30 个场景的标记在检查前后都完整，另 1 个故意破坏标记的场景被识别并停止。这项检查只覆盖选定位置。
 
 | QEMU 测试 | 场景数 | 按预期停止 | 进入交接程序 |
 |---|---:|---:|---:|
@@ -65,14 +110,14 @@
 
 硬件目标的 4 MiB 固件已核对固件卷头校验和及 34 个内部文件。这个文件本身**不含 BootShim 和上述模拟器检查**。定时复位依赖 UEFI 定时服务，返回 A 槽还需要单独的 [ViolinAndroidReturn](https://github.com/liang1228/uefi-violin/blob/3d3c271134112473363ab51a3f62996f451a2383/Platforms/Xiaomi/ViolinPkg/Applications/ViolinAndroidReturn/ViolinAndroidReturn.c#L21-L48) 程序。早期卡死后的恢复路径尚未验证。
 
-目标配置为 `macos-27.3-26C5035r`。目前实际执行的是跳过原版扩展预链接的自编译内核。两条路径均输出：
+目标配置为 `macos-27.3-26C5035r`。这组早期测试采用未预链接原版扩展的独立内核。直接加载和 Android v4 封装回读均出现以下输出。
 
 ```text
 Darwin Kernel Version 25.5.0
 image4 interface not available @kern_trustcache.c:592
 ```
 
-### Image4 排查进度
+### 独立内核的静态名称核对
 
 使用 [XnuPrelink 的名称配对工具](https://github.com/UniXNU/XnuPrelink/blob/0ac4483f0ae82dda136c6fb831e43ddeb7924c30/fileset_names.py#L92-L154) 对照本次启动的内核后，AppleImage4、AMFI 和 corecrypto 三者引用的内核目标按名称均能配对。还需分别验证二进制接口、实际载入和运行时注册。
 
@@ -86,9 +131,9 @@ image4 interface not available @kern_trustcache.c:592
 
 ## 复算与交流
 
-下载仓库后，在目录中运行 `python check.py`。只需要 Python 3.9 或更高版本，脚本仅读取旁边的 JSON。它核对内存区间、CMA 汇总、分区容量、三轮测试计数和符号统计，不连接平板，也不重跑模拟器。
+下载仓库后，在目录中运行 `python check.py`。只需要 Python 3.9 或更高版本，脚本读取仓库内的三份 JSON，核对内存与分区、内核输入与断点顺序、复位与槽位结果，以及两组对照的计数。它不连接平板，也不重跑模拟器。需要实际重跑 13 项 QEMU 对照和 3 项固件回调测试，请看[复测说明](experiments/README.md)。
 
-欢迎在 [Issues](https://github.com/a573364948/violin-macos-8gb/issues) 分享其他 8 GB、12 GB、16 GB 样机的对照结果。最想知道的是，**8 GB 版在不同冷启动中，是否仍将这 6 个池全部分配到 Bank 2？** 请附系统版本、内存与存储规格、测试环境、各段容量和 CMA 汇总即可。请勿上传序列号、账号、原始设备树、完整日志、分区备份、固件或系统镜像。
+内存布局的讨论继续在 [#1](https://github.com/a573364948/violin-macos-8gb/issues/1) 收集 8 GB、12 GB、16 GB 样机的对照结果。**8 GB 版在不同冷启动中，是否仍将这 6 个池全部分配到 Bank 2？** 请附系统版本、内存与存储规格、测试环境、各段容量和 CMA 汇总即可。请勿上传序列号、账号、原始设备树、完整日志、分区备份、固件或系统镜像。
 
 ## 参考版本
 

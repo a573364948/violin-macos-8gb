@@ -357,5 +357,436 @@
     ],
     "boot_passed": false,
     "desktop_verified": false
+  },
+  "xnu_relink": {
+    "profile": "macos-27.3-26C5035r",
+    "observed_standalone": {
+      "sha256_prefix": "7280c884",
+      "environment": "QEMU virt 8GB 10 cores",
+      "breakpoints": [
+        "scan",
+        "img4_register",
+        "amfi_register",
+        "trust_cache_init",
+        "panic"
+      ],
+      "events": [
+        {
+          "event": "scan",
+          "pointers_non_null": {
+            "_img4if": false,
+            "_amfi": false
+          }
+        },
+        {
+          "event": "trust_cache_init",
+          "pointers_non_null": {
+            "_img4if": false,
+            "_amfi": false
+          }
+        },
+        {
+          "event": "panic",
+          "pointers_non_null": {
+            "_img4if": false,
+            "_amfi": false
+          }
+        }
+      ],
+      "actual_providers_present": false,
+      "interface_registered": false,
+      "security_checks_unchanged": true,
+      "terminal": "kern_trustcache.c:592"
+    },
+    "relink_same_open_objects": {
+      "control_noctf_sha256_prefix": "9b3db427",
+      "original_flags_reproduce_noctf": true,
+      "candidate_sha256_prefix": "06778762",
+      "candidate_option": "CONFIG_XNU_KERNEL_CHAINED_FIXUPS=y",
+      "old_link_missing_both": true,
+      "two_links_identical": true,
+      "test_link_bytes": 24222048,
+      "cpu_page_bytes": 4096,
+      "chain_page_bytes": [
+        4096
+      ],
+      "has_LC_SEGMENT_SPLIT_INFO": true,
+      "relocation_kinds": {
+        "4": 53,
+        "3": 17244,
+        "13": 43811,
+        "2": 73646,
+        "5": 152671,
+        "6": 162308,
+        "7": 2225
+      },
+      "split_count": 451958,
+      "has_LC_DYLD_CHAINED_FIXUPS": true,
+      "chained_fixup_count": 117457,
+      "imports_count": 0,
+      "entry_in_executable": true,
+      "collection_generated": false,
+      "includes_proprietary_kexts": false,
+      "executed_during_link_test": false
+    },
+    "name_check_on_relinked_input": {
+      "old_pairings_reused": false,
+      "closure_members": 91,
+      "indexed_files": 82,
+      "kernel_resources": 7,
+      "codeless_personalities": 2,
+      "unmatched_by_selected_referrer": {
+        "com.apple.driver.FairPlayIOKit": 2
+      },
+      "unmatched_for_three_providers": {
+        "com.apple.driver.AppleMobileFileIntegrity": 0,
+        "com.apple.kec.corecrypto": 0,
+        "com.apple.security.AppleImage4": 0
+      },
+      "abi_verified": false,
+      "runtime_verified": false
+    },
+    "darwinboot_blank_page_projection": {
+      "layout_commit": "0ac4483f0ae82dda136c6fb831e43ddeb7924c30",
+      "darwinboot_commit": "e27fa7b0708023282b7bc9850e2b913efe96b51c",
+      "page_bytes": 4096,
+      "span_bytes": 142082048,
+      "root_segments": 10,
+      "kernel_segments": 10,
+      "same_pc": true,
+      "accepted": true,
+      "actual_collection_built": false,
+      "rejected_controls": [
+        "entry_disagreement",
+        "root_misaligned",
+        "member_no_exec",
+        "member_outside_permission",
+        "member_file_position",
+        "kernel_not_member",
+        "header_vm_disagreement",
+        "header_bad_alignment",
+        "wrong_architecture",
+        "kernel_outside_exec"
+      ]
+    },
+    "first_open_fileset_run": {
+      "environment": "QEMU virt",
+      "format": "MH_FILESET",
+      "inner_input_sha256_prefix": "06778762",
+      "components": [
+        "source-built XNU",
+        "non-executable layout marker"
+      ],
+      "darwin": "25.5.0",
+      "vm_page_bootstrap_seen": true,
+      "panic": "FIPS Kernel POST Failed (-2074)!",
+      "location": "corecrypto_kext.c:342",
+      "image4_panic_seen": false,
+      "actual_provider_extensions_present": false,
+      "physical_boot": false
+    },
+    "open_fileset_comparison": {
+      "intermediate_control": {
+        "inner_input_sha256_prefix": "06778762",
+        "fileset_sha256_prefix": "4b0ef324",
+        "platform": "QEMU virt GICv3 8GiB 10 CPU",
+        "kind": "MH_FILESET",
+        "size": 26083328,
+        "source_finalized": false,
+        "source_chain_count": 117457,
+        "page_size": 4096,
+        "parser_ok": true,
+        "same_entry": true,
+        "source_only": true,
+        "empty_executable_extensions": true,
+        "boot_payload_readback": true,
+        "registered": false,
+        "terminal": "corecrypto_kext.c:342",
+        "apple_collection_used": false,
+        "physical_boot": false,
+        "loading_security_extensions_message": false,
+        "events": [
+          {
+            "event": "panic",
+            "pointers_non_null": {
+              "_img4if": false,
+              "_amfi": false
+            }
+          }
+        ]
+      },
+      "finalized": {
+        "inner_input_sha256_prefix": "5b0310c2",
+        "fileset_sha256_prefix": "27c62a11",
+        "platform": "QEMU virt GICv3 8GiB 10 CPU",
+        "kind": "MH_FILESET",
+        "size": 26083328,
+        "source_finalized": true,
+        "source_chain_count": 117457,
+        "page_size": 4096,
+        "parser_ok": true,
+        "same_entry": true,
+        "source_only": true,
+        "empty_executable_extensions": true,
+        "boot_payload_readback": true,
+        "registered": false,
+        "terminal": "kern_trustcache.c:592",
+        "apple_collection_used": false,
+        "physical_boot": false,
+        "loading_security_extensions_message": true,
+        "events": [
+          {
+            "event": "scan",
+            "pointers_non_null": {
+              "_img4if": false,
+              "_amfi": false
+            }
+          },
+          {
+            "event": "trust_cache_init",
+            "pointers_non_null": {
+              "_img4if": false,
+              "_amfi": false
+            }
+          },
+          {
+            "event": "panic",
+            "pointers_non_null": {
+              "_img4if": false,
+              "_amfi": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  "qemu_recovery": {
+    "platform": "QEMU 8.2.2, AArch64 virt. Separate experiments, overlapping scenarios.",
+    "before_menu": {
+      "cases": 33,
+      "reached_firmware_entry": 3,
+      "reset_requests_at_el3": 5,
+      "early_refusals": 25
+    },
+    "exception_psci_requests": {
+      "gic": true,
+      "first": true,
+      "sec": true,
+      "mmu": true,
+      "post_mmu": true,
+      "dxe": true,
+      "bad_ticket": false,
+      "gic_unarmed": false
+    },
+    "dxe_same_lab_firmware": {
+      "DXE_synchronous": {
+        "host_elapsed_s": 0.071,
+        "model_watchdog_armed": false,
+        "registered_timer_expired": false,
+        "psci_handled": true,
+        "reset_vector_entries": 2,
+        "qmp": [
+          "guest-reset"
+        ]
+      },
+      "DXE_interrupts_masked": {
+        "host_elapsed_s": 1.302,
+        "model_watchdog_armed": true,
+        "registered_timer_expired": false,
+        "psci_handled": false,
+        "reset_vector_entries": 2,
+        "qmp": [
+          "watchdog",
+          "guest-reset"
+        ]
+      },
+      "DXE_before_BDS": {
+        "host_elapsed_s": 30.063,
+        "model_watchdog_armed": false,
+        "registered_timer_expired": true,
+        "psci_handled": true,
+        "reset_vector_entries": 2,
+        "qmp": [
+          "guest-reset"
+        ]
+      },
+      "DXE_interrupts_masked_no_watchdog": {
+        "host_elapsed_s": 33.012,
+        "model_watchdog_armed": false,
+        "registered_timer_expired": false,
+        "psci_handled": false,
+        "reset_vector_entries": 1,
+        "qmp": []
+      }
+    },
+    "independent_virtual_watchdog": "i6300esb",
+    "volatile_slot_control": {
+      "SMC_first": {
+        "entries": 2,
+        "selection": "A"
+      },
+      "SMC_SEC": {
+        "entries": 2,
+        "selection": "A"
+      },
+      "SMC_after_MMU": {
+        "entries": 2,
+        "selection": "A"
+      },
+      "hang_armed": {
+        "entries": 2,
+        "selection": "A"
+      },
+      "hang_B_not_inhibited": {
+        "entries": 2,
+        "selection": "B"
+      },
+      "hang_A_unhealthy": {
+        "entries": 2,
+        "selection": "unknown"
+      },
+      "hang_no_timer": {
+        "entries": 1,
+        "selection": null
+      }
+    },
+    "joined_fault_and_second_entry": {
+      "exception_first": {
+        "reset_observed": true,
+        "entries": 2,
+        "memory_survived": true,
+        "model_selection": "A"
+      },
+      "exception_mmu": {
+        "reset_observed": true,
+        "entries": 2,
+        "memory_survived": true,
+        "model_selection": "A"
+      },
+      "exception_gic": {
+        "reset_observed": true,
+        "entries": 2,
+        "memory_survived": true,
+        "model_selection": "A"
+      },
+      "lost_status": {
+        "reset_observed": true,
+        "entries": 2,
+        "memory_survived": false,
+        "model_selection": "unknown"
+      },
+      "reject_A": {
+        "reset_observed": false,
+        "entries": 1,
+        "memory_survived": null,
+        "model_selection": null
+      },
+      "reject_ignored": {
+        "reset_observed": false,
+        "entries": 1,
+        "memory_survived": null,
+        "model_selection": null
+      }
+    },
+    "synthetic_B_config": true,
+    "assumed_watchdog": true,
+    "physical_storage": false,
+    "actual_android_started": false
+  },
+  "stock_observations": {
+    "environment": "Android 17, stock warm reboot trace, read-only checks",
+    "current_slot": "A",
+    "next_active_slot": "A",
+    "boot_and_init_boot_hashes_unchanged": 4,
+    "warm_boot": {
+      "header_bytes": 20,
+      "current_bytes": 17699,
+      "timestamped_entries": 197,
+      "current_interval_scanned_to_end": true,
+      "wdt_resume_mentions": 0,
+      "time_us_since_firmware_start": [
+        [
+          "wdt_irq_registration",
+          1272309
+        ],
+        [
+          "wdt_init",
+          1272357
+        ],
+        [
+          "return_from_fastboot",
+          1284106
+        ],
+        [
+          "wdt_pause",
+          2431033
+        ],
+        [
+          "wdt_pause",
+          2464365
+        ],
+        [
+          "osloader",
+          2467284
+        ],
+        [
+          "kernel_load_begin",
+          2753677
+        ],
+        [
+          "explicit_warm_boot",
+          2757236
+        ],
+        [
+          "vendor_uefi_success",
+          3215805
+        ],
+        [
+          "call_smc",
+          3230170
+        ]
+      ],
+      "pause_to_osloader_us": 2919,
+      "wdt_enabled_at_kernel_entry": null
+    },
+    "android_clock_snapshot": {
+      "counter_clock_hz": 32764,
+      "counter_clock_hw_enable": "?",
+      "dt_top": 11,
+      "dt_init": 11,
+      "dt_feed_ms": 3000,
+      "dt_has_pause_control": true,
+      "preboot_rate_measured": false,
+      "hardware_reset_proven": false,
+      "applied_hardware_timeout_s": null
+    },
+    "warm_handoff_comparison": {
+      "vendor_boot_header_version": 4,
+      "slot_header_addresses_agree": true,
+      "kernel_start_matches_android": true,
+      "fdt_start_matches_reservation": true,
+      "fdt_reservation_bytes": 490411,
+      "running_fdt_bytes": 490411,
+      "init_boot_ramdisk_bytes": {
+        "A": 2320383,
+        "B": 2619000
+      },
+      "B_minus_A_bytes": 298617,
+      "slot_only_seen_at_runtime": true,
+      "raw_bootconfig_tail_measured": false,
+      "B_tail_unknown": true,
+      "cold_handoff_observed": false
+    }
+  },
+  "verification_limits": {
+    "actual_target_collection_present": false,
+    "appleimage4_load_proven": false,
+    "amfi_load_proven": false,
+    "ioaes_service_proven": false,
+    "real_o1_watchdog_qualified": false,
+    "native_cold_boot_verified": false,
+    "real_B_to_A_verified": false,
+    "device_modified": false,
+    "flash_ready": false
   }
 }
