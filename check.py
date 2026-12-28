@@ -85,6 +85,17 @@ def check(data):
             len({r["case"] for r in combined}) == 31 and
             sum(r["stub_reached"] for r in combined) == 3, "Pre-handoff case summary")
     print("Pre-handoff probe | 28 stops and 3 handoffs | 8 sampled locations")
+    combined_boot = data["combined_qemu"]
+    cases = combined_boot["cases"]
+    require(len(cases) == 3 and not combined_boot["boot_passed"] and
+            not combined_boot["desktop_verified"], "Combined run scope")
+    for run, probe_row in zip(cases, extra):
+        require(run["case"] == probe_row["case"] and run["probe"] == probe_row["result"]
+                and run["xnu_entered"] == probe_row["stub_reached"], "Combined handoff")
+        expected = ("kernel_panic_image4_before_registration" if run["xnu_entered"]
+                    else "halt_before_handoff")
+        require(run["outcome"] == expected, "Combined run outcome")
+    print("Combined QEMU runs | 2 early stops and 1 XNU Image4 panic")
     static = data["static_name_check"]
     full = static["full_collection"]
     require(static["listed_components"] == static["executable_entries"] +

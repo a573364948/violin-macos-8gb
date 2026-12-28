@@ -332,5 +332,30 @@
       "full_restore_byte_equal": true,
       "neighbour_blocks_unchanged": true
     }
+  },
+  "combined_qemu": {
+    "source_built_xnu": true,
+    "cases": [
+      {
+        "case": "android_unmodified",
+        "probe": "UNRESOLVED_DYNAMIC",
+        "xnu_entered": false,
+        "outcome": "halt_before_handoff"
+      },
+      {
+        "case": "android_collision",
+        "probe": "FIXED_OVERLAP",
+        "xnu_entered": false,
+        "outcome": "halt_before_handoff"
+      },
+      {
+        "case": "android_snapshot",
+        "probe": "SIM_WINDOW_CLEAR",
+        "xnu_entered": true,
+        "outcome": "kernel_panic_image4_before_registration"
+      }
+    ],
+    "boot_passed": false,
+    "desktop_verified": false
   }
 }

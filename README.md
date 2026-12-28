@@ -2,9 +2,11 @@
 
 [English](README.en.md) · [测量数据](measurements.json) · [离线核对](check.py) · [同机型交流](https://github.com/a573364948/violin-macos-8gb/issues/1)
 
-**2026-12-28 21:11（北京时间）｜小米平板 7S Pro 12.5，8 GB + 256 GB，玄戒 O1，`violin` / `O81A`**
+**2026-12-28 21:12（北京时间）｜小米平板 7S Pro 12.5，8 GB + 256 GB，玄戒 O1，`violin` / `O81A`**
 
 我们在一台平板的 Android 系统内核对了内存和分区，在 QEMU 中运行了自编译的 XNU 内核。**平板尚未冷启动这套 UEFI 或 XNU，也没有进入 macOS 桌面。** 这里发布测量结果和复算工具，不提供刷机包。
+
+**最新联测**　把引导前检查和自编译 XNU 串在同一次 QEMU 启动中，回放实测内存分配时能进入 XNU，随后仍在 Image4 接口注册前崩溃。未改动的运行时设备树和人为冲突两组输入都在交接前停止。
 
 上游资料写的「8 GiB XNU 窗口」，能否直接用于总内存只有 8 GiB 的平板？
 
@@ -55,11 +57,11 @@
 
 三轮复用了相同场景，不能累计为独立测试次数。最后一轮去掉了还没有交接记录时无法执行的 1 项检查，增加 6 项入口异常测试。3 个进入交接程序的场景里，2 个是人工对照，1 个是实测数据回放。下表列出后两轮共同使用的 Android 相关输入。
 
-| QEMU 输入 | 结果 | 说明 |
-|---|---|---|
-| 未改动的 Android 运行时设备树 | `UNRESOLVED_DYNAMIC` | 缺少动态池实际位置，停止 |
-| 人工构造的内存冲突 | `FIXED_OVERLAP` | 在进入 UEFI 前停止 |
-| 加入本次 Android 分配位置的副本 | `SIM_WINDOW_CLEAR` | 进入交接测试程序 |
+| QEMU 输入 | 引导前检查 | 使用交接测试程序 | 另行换成自编译 XNU 联测 |
+|---|---|---|---|
+| 未改动的 Android 运行时设备树 | `UNRESOLVED_DYNAMIC` | 缺少位置，停止 | 交接前停止 |
+| 人工构造的内存冲突 | `FIXED_OVERLAP` | 检出冲突，停止 | 交接前停止 |
+| 加入本次 Android 分配位置的副本 | `SIM_WINDOW_CLEAR` | 进入测试程序 | 进入 XNU，Image4 报错 |
 
 硬件目标的 4 MiB 固件已核对固件卷头校验和及 34 个内部文件。这个文件本身**不含 BootShim 和上述模拟器检查**。定时复位依赖 UEFI 定时服务，返回 A 槽还需要单独的 [ViolinAndroidReturn](https://github.com/liang1228/uefi-violin/blob/3d3c271134112473363ab51a3f62996f451a2383/Platforms/Xiaomi/ViolinPkg/Applications/ViolinAndroidReturn/ViolinAndroidReturn.c#L21-L48) 程序。早期卡死后的恢复路径尚未验证。
 

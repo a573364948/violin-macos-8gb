@@ -2,9 +2,11 @@
 
 [中文](README.md) · [Measurements](measurements.json) · [Offline check](check.py) · [Compare devices](https://github.com/a573364948/violin-macos-8gb/issues/1)
 
-**2026-12-28 13:11 UTC · Xiaomi Pad 7S Pro 12.5 · XRING O1 · violin / O81A**
+**2026-12-28 13:12 UTC · Xiaomi Pad 7S Pro 12.5 · XRING O1 · violin / O81A**
 
 On one tablet running Android 17 (`OS4.0.6.0.XOTCNXM`), we measured physical memory, contiguous memory allocations (CMA) and storage geometry. On a PC, we exercised the UEFI handoff and a source-built XNU kernel in QEMU. **A cold boot of this UEFI on the tablet, XNU on hardware, recovery after a custom boot, and the macOS desktop are all unverified.** This independent report contains no flashable images.
+
+**Latest combined test.** We ran the pre-handoff check and the source-built XNU kernel in the same QEMU boot path. Both the unmodified runtime FDT and the deliberate overlap stopped before handoff. The allocation replay reached XNU and reproduced the Image4 panic. None of the three runs completed the boot.
 
 ## Why the 8 GB model needs a separate layout
 
