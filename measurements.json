@@ -243,5 +243,30 @@
     "window_MiB": 3840,
     "observed_snapshot": "PASS",
     "uefi_boot_tested": false
+  },
+  "static_name_check": {
+    "build": "26C5035r",
+    "listed_components": 73,
+    "executable_entries": 72,
+    "configuration_only": 1,
+    "full_collection": {
+      "kext_targets": 3856,
+      "functions_matched": 3430,
+      "data_matched": 287,
+      "missing": 139
+    },
+    "selected_including_dependencies": 91,
+    "unmatched_targets_in_selection": 2,
+    "unmatched_by_selected_referrer": {
+      "com.apple.driver.FairPlayIOKit": 2
+    },
+    "provider_unmatched": {
+      "com.apple.driver.AppleMobileFileIntegrity": 0,
+      "com.apple.kec.corecrypto": 0,
+      "com.apple.security.AppleImage4": 0
+    },
+    "prelinked": false,
+    "abi_verified": false,
+    "runtime_verified": false
   }
 }

@@ -1,6 +1,6 @@
 # 小米平板 7S Pro 8 GB 版 · macOS 移植记录
 
-[English](README.en.md) · [测量数据](measurements.json) · [离线核对](check.py) · [同机型交流](https://github.com/a573364948/violin-macos-8gb/issues)
+[English](README.en.md) · [测量数据](measurements.json) · [离线核对](check.py) · [同机型交流](https://github.com/a573364948/violin-macos-8gb/issues/1)
 
 **2026-12-28｜小米平板 7S Pro 12.5，8 GB + 256 GB，玄戒 O1，`violin` / `O81A`**
 
@@ -58,7 +58,17 @@ Darwin Kernel Version 25.5.0
 image4 interface not available @kern_trustcache.c:592
 ```
 
-已按清单静态核对 73 个组件，其中 72 个有可执行条目，1 个只有配置。静态核对无法证明扩展已经载入。上游 [#458](https://github.com/UniXNU/UniXNU/issues/458) 讨论的是更晚的服务启动错误，和这里的报错需要分开定位。
+### Image4 排查进度
+
+使用 [XnuPrelink 的名称配对工具](https://github.com/UniXNU/XnuPrelink/blob/0ac4483f0ae82dda136c6fb831e43ddeb7924c30/fileset_names.py#L92-L154) 对照本次启动的内核后，AppleImage4、AMFI 和 corecrypto 三者引用的内核目标按名称均能配对。还需分别验证二进制接口、实际载入和运行时注册。
+
+| 统计范围 | 结果 |
+|---|---|
+| 配置清单直接列出的 73 个组件 | 72 个有可执行条目，1 个只有配置 |
+| 包含依赖的 91 个组件 | 2 个目标按名称未配对，引用方都是 FairPlayIOKit |
+| 完整内核集合 | 共 3,856 个目标，匹配 3,430 个函数和 287 个数据目标，139 个未配对 |
+
+以上三行统计范围不同。不能由 2 个未配对目标推断本次崩溃原因。上游 [#458](https://github.com/UniXNU/UniXNU/issues/458) 讨论的是更晚的服务启动错误，和这里的报错需要分开定位。
 
 ## 复算与交流
 

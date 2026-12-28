@@ -69,6 +69,15 @@ def check(data):
         ("android_snapshot", "SIM_WINDOW_CLEAR", True),
     ], "Android replay cases")
     print("Latest 3.75 GiB probe | 23 stops and 3 handoffs including 1 snapshot replay")
+    static = data["static_name_check"]
+    full = static["full_collection"]
+    require(static["listed_components"] == static["executable_entries"] +
+            static["configuration_only"], "Component inventory")
+    require(full["functions_matched"] + full["data_matched"] + full["missing"] ==
+            full["kext_targets"], "Full collection totals")
+    require(sum(static["unmatched_by_selected_referrer"].values()) ==
+            static["unmatched_targets_in_selection"] == 2, "Single-referrer sample")
+    print("Static check | 73 listed components, 91 with dependencies, 2 unmatched targets")
     print("Snapshot arithmetic only. Boot and recovery are unverified.")
 
 

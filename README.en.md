@@ -1,6 +1,6 @@
 # Xiaomi Pad 7S Pro · 8 GB / 256 GB macOS porting notes
 
-[中文](README.md) · [Measurements](measurements.json) · [Offline check](check.py) · [Compare devices](https://github.com/a573364948/violin-macos-8gb/issues)
+[中文](README.md) · [Measurements](measurements.json) · [Offline check](check.py) · [Compare devices](https://github.com/a573364948/violin-macos-8gb/issues/1)
 
 **2026-12-28 · Xiaomi Pad 7S Pro 12.5 · XRING O1 · violin / O81A**
 
@@ -33,6 +33,10 @@ The 10-vCPU simulation used a 3 GiB XNU window **within** a 3.75 GiB UEFI window
 | Replay using this boot's measured allocations | Reached the handoff stub with `SIM_WINDOW_CLEAR` |
 
 Target profile: `macos-27.3-26C5035r`. Direct and Android v4 round-trip tests of the source-built Darwin 25.5.0 kernel both stopped at `image4 interface not available @kern_trustcache.c:592`. The build skipped extension prelinking. The separate inventory of 73 dependencies (72 executable entries and one configuration-only entry) does not establish runtime registration. [UniXNU #458](https://github.com/UniXNU/UniXNU/issues/458) describes a later failure.
+
+### Static symbol check
+
+The 73 listed components expand to 91 with dependencies. [XnuPrelink](https://github.com/UniXNU/XnuPrelink/blob/0ac4483f0ae82dda136c6fb831e43ddeb7924c30/fileset_names.py#L92-L154) found no unmatched kernel targets by name for AppleImage4, AMFI or corecrypto. Two distinct targets in the selected set remained unmatched, both referenced by FairPlayIOKit. Across the full collection, 3,430 function matches plus 287 data matches and 139 unmatched targets account for 3,856 targets. These results establish neither ABI compatibility nor the cause of the panic. Prelinking and runtime registration remain unverified.
 
 ## Compare results
 
