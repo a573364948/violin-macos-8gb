@@ -2,6 +2,10 @@
 
 [中文](README.md) · [Measurements](measurements.json) · [Offline check](check.py) · [16 reproducible controls](experiments/README.md)
 
+## 2026-12-29 · [First hardware boot review (Chinese)](docs/progress-2026-12-29.md)
+
+The archived Android A cold and warm memory layouts agree. A verified boot_b backup does not establish a bootable Android B system. The minimal firmware requests a reset but does not select A. **No custom firmware has booted on the tablet. No flashable package is available.** The new review separates reset, slot choice, fresh boot evidence and Android recovery. The December 28 baseline follows.
+
 **2026-12-28 · Xiaomi Pad 7S Pro 12.5 · XRING O1 · violin / O81A**
 
 Our source-built Darwin 25.5.0 kernel now runs inside an `MH_FILESET` in QEMU. With the normal build steps completed, it reaches security-extension loading and stops at the missing Image4 interface. We also separated three milestones in the recovery tests — a reset event, execution at the entry point after reset, and selection of slot A.
