@@ -58,6 +58,23 @@ def tests():
     check(busy['uncertain'] and 'interval_ms' not in busy['groups'][0]['timing'][1],'busy')
     check(report(data.replace(b'38400000',b'24000000',1))['uncertain'],'clock')
     check(report(data.replace(lines[i],b''))['uncertain'],'gap')
+    for result in (busy,lost,absent,report(b''.join(lines[:j+1])),report(b''.join(lines[:i+1]))):
+        for sample in result['groups'][0]['timing']:
+            check(not any(key.endswith('_ms') for key in sample),'unqualified conversion')
+            check('ls' in sample['raw_ticks'] and 'nj' in sample['raw_counts'],'raw timing')
+    terminal=int(re.search(rb' t=(\d+)',lines[-2])[1])
+    lower=int(re.search(rb' t=(\d+)',lines[j-1])[1])
+    for second in (lower-1,lower,terminal,terminal+1):
+        check(change(j,t=second)['uncertain']==(second<lower or second>terminal),'time boundary')
+    for idx in (-3,-2):
+        altered=re.sub(rb' t=\d+ ',b' t=%d '%(terminal+1),lines[idx])
+        check(report(data.replace(lines[idx],altered))['groups'][0].get('invalid'),'terminal disagreement')
+    for a,c in ((-4,-3),(-3,-2),(-2,-1)):
+        rows=lines.copy()
+        for dest,src in ((a,c),(c,a)):
+            rows[dest]=lines[dest].split(b' event=')[0]+b' event='+lines[src].split(b' event=')[1]
+        check(report(b''.join(rows))['groups'][0].get('invalid'),'terminal order')
+    print('TERMINAL_PASS 4 bounds, 2 disagreements, 3 swaps, raw counters retained')
     print('TIMING_PASS',len(lines[i])+len(lines[j]),'tail cuts, 14 mutations, busy, lost, clock and gap')
 
 

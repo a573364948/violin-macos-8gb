@@ -19,14 +19,16 @@ def boot_report(lines):
         check(item['profile']=='early','timing needs early diagnostics')
         stable=clock([packet(l)[3] for l in normal if b' event=anchor ' in l])
         if item['closed']:
-            terminal=next(packet(l)[3]['t'] for l in reversed(normal) if b' event=sync ' in l)
-            check(samples[-1]['t']<=terminal,'timing after terminal')
-        if not stable and item['closed']:
+            usb,sync,end=[packet(l) for l in lines[-3:]]
+            check((usb[2],sync[2],end[2])==('usb','sync','end'),'timing terminal order')
+            check(samples[-1]['t']<=sync[3]['t']==usb[3]['t'],'timing terminal bounds')
+        review=any(d['busy'] or d['lost'] or d['nogate'] for d in samples)
+        if not item['closed'] or not stable or review or item['writer_review']:
             for sample in samples:
                 for key in ('mean_ms','interval_ms','max_cpu_lease_ms'):
                     sample.pop(key,None)
         return dict(item,profile='timed',timing=samples,clock_verified=stable,
-                    timing_review=(item['closed'] and not stable) or any(d['busy'] or d['lost'] or d['nogate'] for d in samples))
+                    timing_review=(item['closed'] and not stable) or review)
     repeated=[]
     block=b''.join(line+b'\n' for line in lines)
     if any(b' event=earlydiag ' in l or b' event=writerdiag ' in l for l in lines):

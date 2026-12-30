@@ -63,7 +63,8 @@ def unpack(lines):
         else:
             m=re.match(rb'writerdiag t=(\d+) ',prior)
             check(m and 85<=int(m[1])<=d['t'] and d['t']>=samples[0]['t'],'timing final')
-        sample=dict(t=d['t'],busy=bool(d['bz']),lost=d['lo'],nogate=d['ng'])
+        sample=dict(raw_counts={k:d[k] for k in COUNTS},raw_ticks={k:d[k] for k in TICKS},
+                    t=d['t'],busy=bool(d['bz']),lost=d['lo'],nogate=d['ng'])
         if not d['bz']:
             validate(d)
             if not (d['lo'] or d['ng']):
