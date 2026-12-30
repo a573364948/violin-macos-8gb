@@ -11,3 +11,5 @@
 GitHub 在 main 推送、拉取请求或手动触发时测试 Linux x64、Linux ARM64 和 macOS ARM64。Codex Cloud 可使用同一命令复查。记录提交号、架构、编译器、退出状态和 PASS_HOST_ONLY。失败时保留首个失败检查。请勿把主机运行时间换算成平板帧率。
 
 Run `python3 -B ci/host.py` at the repository root. Use Python 3.10+ and a C++20 compiler with pthread support. Results cover published records, synthetic timing rules and framebuffer correctness only. Physical scanout, GPU performance and recovery require separate hardware tests.
+
+快速检查可单独运行 `python3 -B ci/test_replay.py`。覆盖 16 种四段采样组合、帧预算边界和 2592 组模拟等待观测。空窗无比例，失败单计。回包时达到目标仅表示两次观测不同，不能推定 GPU 完成时刻或更改错误返回。这里使用独立合成规则，未包含真机日志、设备驱动或固件。
