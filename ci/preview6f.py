@@ -5,7 +5,7 @@ from lab6e import check
 from read6f import HEADER
 from stream6e import packet
 from stream6f import Feed
-from early6f import inspect
+from early6f import CounterRegression,inspect
 
 def boot_report(lines):
     block=b''.join(line+b'\n' for line in lines)
@@ -58,7 +58,17 @@ def report(raw):
         try:
             check(k not in bad and g and len(g)==max(g),'invalid group')
             check(all(re.fullmatch(rb'[ -~]+',l) for l in g.values()),'text')
-            item=boot_report([g[i] for i in sorted(g)])
+            lines=[g[i] for i in sorted(g)]
+            try:
+                item=boot_report(lines)
+            except CounterRegression as exc:
+                item=dict(closed=False,invalid=True,counter_drop_seq=exc.seq)
+                # Independently validate only the prefix. Never promote it to a result.
+                prefix=lines[:exc.seq-1]
+                if any(b' event=earlydiag ' in l for l in prefix):
+                    prior=boot_report(prefix)
+                    if not prior['closed'] and not prior['writer_review']:
+                        item['prior_early']=prior['early']
         except (ValueError,IndexError,KeyError):
             item=dict(closed=False,invalid=True)
         out.append(dict(item,group=j))

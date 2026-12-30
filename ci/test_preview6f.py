@@ -1,5 +1,6 @@
 """Test interleaved runs, missing packets, changed clocks and partial writes."""
-import json
+import json,re
+from itertools import product
 from pathlib import Path
 from early6f import synthetic
 from lab6e import check
@@ -41,5 +42,37 @@ def tests():
     check(report(delayed)['groups'][0]['early'][-1][0]==27,'late sample')
     check(report(a.replace(b't=25 ',b't=23 '))['uncertain'],'too early')
     check(report(a.replace(b'phase=1 t=25',b'phase=1 t=27'))['uncertain'],'unpaired')
+    # Both record types read the same counter. Only the observed prefix counts.
+    pos=[i for i,l in enumerate(sixth) if b'event=stackstat ' in l or b'event=earlydiag ' in l]
+    check(len(pos)==6 and b'phase=1 ' in sixth[pos[2]],'counter positions')
+    def change(ns):
+        rows=sixth.copy()
+        for i,n in zip(pos,ns,strict=True):
+            rows[i]=re.sub(rb'rejected=\d+',b'rejected=%d'%n,rows[i])
+        return rows
+    accepted=[0,0]
+    for ns in product((0,2),repeat=6):
+        rows=change(ns)
+        for j,(end,n) in enumerate(((pos[2]+1,3),(len(rows),6))):
+            result=report(b''.join(rows[:end]))
+            good=list(ns[:n])==sorted(ns[:n])
+            check(result['uncertain']!=good,'cross-event counter')
+            if good:
+                check(result['groups'][0]['closed']==bool(j),'cut classification')
+                accepted[j]+=1
+    check(accepted==[32,7],'counter coverage')
+    for ns,good in [((2,2,3,4,4,5),True),((2,0,0,0,2,2),False),
+                    ((2,3,3,3,2,2),False),((2**32-1,)*6,True),((2**32,)*6,False)]:
+        rows=change(ns)
+        res=report(b''.join(reversed(rows))+a)
+        check(res['uncertain']!=good and res['groups'][1]==dict(short,group=2),'reorder and isolate')
+    for idx in (2,3,4,5):
+        rows=change([2]*idx+[1]*(6-idx))
+        item=report(b''.join(rows))['groups'][0]
+        check(item['invalid'] and not item['closed'] and item['counter_drop_seq']==pos[idx]+1
+              and item['prior_early']==complete['early'][:idx-1],'prefix only')
+        check('prior_early' not in report(b''.join(rows[1:]))['groups'][0],'no gap salvage')
+    print('PREFIX_COUNTER_PASS 4 prior prefixes, 4 gaps')
+    print('COUNTER_PASS',accepted,'accepted of 64 each, 5 reordered mixed controls')
     print('PREVIEW_PASS',len(fifth[-1]),'torn tails',len(fifth)-1,'gaps, delayed and mixed streams')
 if __name__=='__main__':tests()

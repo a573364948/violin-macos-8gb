@@ -22,6 +22,11 @@ def decode(payload):
     check(d['count'] or not any(d[k] for k in KEYS[6:]),'empty')
     return d
 
+class CounterRegression(ValueError):
+    def __init__(self,seq):
+        super().__init__('rejected counter decreased')
+        self.seq=seq
+
 def inspect(raw):
     groups=defaultdict(dict)
     for line in raw.rpartition(b'\n')[0].splitlines():
@@ -40,14 +45,23 @@ def inspect(raw):
         previous=None
         final=None
         fences=[]
+        rejected=0
         for i in sorted(g):
             line=g[i]
             payload=line.split(b' event=',1)[1]
             check(payload.strip(),'empty event')
             tag=payload.split()[0]
+            # One cumulative uint32 source across both events, even on a cut stream.
+            if tag==b'stackstat':
+                m=re.fullmatch(rb'stackstat t=\d+ rejected=(\d+)',payload)
+                check(m and int(m[1])<2**32,'stack counter width')
+                if int(m[1])<rejected:raise CounterRegression(i)
+                rejected=int(m[1])
             if tag==b'earlydiag':
                 check(previous in (b'sample',b'writerdiag'),'unexpected early position')
                 d=decode(payload)
+                if d['rejected']<rejected:raise CounterRegression(i)
+                rejected=d['rejected']
                 check(d['phase']==len(early)<3 and d['t']==due,'early placement')
                 if early:
                     old=early[-1]
@@ -84,6 +98,7 @@ def synthetic(raw):
     indices=defaultdict(int)
     phases=defaultdict(int)
     pending={}
+    rejected=defaultdict(int)
     for line in writer6f.inject(raw):
         key=re.match(HEADER,line)[1]
         def wrap(payload):
@@ -91,13 +106,15 @@ def synthetic(raw):
             return b'[VIOLIN_S6C_RUN] run='+key+b' seq=%d event='%indices[key]+payload
         payload=line.split(b' event=',1)[1]
         yield wrap(payload)
+        if payload.startswith(b'stackstat '):
+            rejected[key]=int(payload.split(b'rejected=')[1])
         if payload.startswith(b'sample t='):
             age=packet(line.rstrip())[3]['t']
             if phases[key]<3 and age>=20+5*phases[key]:
                 pending[key]=age
         if key in pending and (payload.startswith(b'writerdiag ') or pending[key]<45 and phases[key]>0):
             d=dict.fromkeys(KEYS,0)
-            d.update(t=pending.pop(key),phase=phases[key])
+            d.update(t=pending.pop(key),phase=phases[key],rejected=rejected[key])
             phases[key]+=1
             yield wrap(emit(d)+b'\n')
 
