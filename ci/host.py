@@ -21,6 +21,14 @@ def main():
     subprocess.run([sys.executable, '-B', ROOT / 'ci/test_replay.py'], check=True, timeout=30)
     subprocess.run([sys.executable, "-B", ROOT / "ci/fast6e.py", "--search"], check=True, timeout=260)
     with tempfile.TemporaryDirectory() as folder:
+        # Compare against the public scalar half-pixel implementation.
+        # Timings are descriptive only. No threshold from a host is a device gate.
+        for test in ("blocktest6i", "bands6i"):
+            binary = Path(folder) / test
+            flags = ["-fno-vectorize", "-fno-slp-vectorize"] if "clang" in compiler else ["-fno-tree-vectorize"]
+            subprocess.run([compiler, "-std=c++20", "-O3", *flags,
+                            ROOT / "ci" / (test + ".cpp"), "-o", binary], check=True, timeout=60)
+            subprocess.run([binary], check=True, timeout=90)
         exe = Path(folder) / "half_fb"
         source = ROOT / "experiments/stage6b/test_half_fb.cpp"
         subprocess.run([compiler, "-std=c++20", "-O2", "-pthread", source, "-o", exe],
