@@ -11,6 +11,9 @@ import sys
 import tempfile
 import time
 import cache6e
+import edge6f
+import read6f
+import contract6e
 import early6e
 import stream6e
 import transfer6e
@@ -89,6 +92,10 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-B',HERE/'history.py'],check=True,timeout=30)
     fault6e.run(count=10000 if args.deep else 1024)
     stream6e.tests()
+    contract6e.tests()
+    read6f.tests()
+    edge6f.run()
+    subprocess.run([sys.executable,'-B',HERE/'motion6e.py'],check=True,timeout=20)
     early6e.main()
     sim6e.main()
     summary(cache6e.main(),transfer6e.main())
