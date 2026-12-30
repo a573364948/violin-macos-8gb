@@ -9,13 +9,14 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = ("PASS_HALF_FB_6B codes=65536 reference=5M padded_tail_cases=57 "
             "negative=pass full=3200x2136 threads=4 byte_exact=1 staged=1 "
-            "publish_once=1 padded_dst=1 failed_bands=4 overlap=reject")
+            "publish_once=1 padded_dst=1 failed_bands=4 overlap=reject two_worker_exact=1")
 
 
 def main():
     compiler = os.environ.get("CXX", "c++")
     print(platform.system(), platform.machine(), compiler, flush=True)
     subprocess.run([sys.executable, "-B", ROOT / "check.py"], check=True, timeout=30)
+    subprocess.run([sys.executable, "-B", ROOT / "ci/test_windows.py"], check=True, timeout=30)
     with tempfile.TemporaryDirectory() as folder:
         exe = Path(folder) / "half_fb"
         source = ROOT / "experiments/stage6b/test_half_fb.cpp"

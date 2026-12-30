@@ -101,18 +101,19 @@ void frame(uint32_t w, uint32_t h, size_t srcPad, size_t dstPad,
 #endif
     };
     if (threaded) {
-        CHECK(count == 4 && parts[0].y_count == 534 && parts[3].y_start == 1602);
+        CHECK((count == 4 && parts[0].y_count == 534 && parts[3].y_start == 1602) ||
+              (count == 2 && parts[0].y_count == 1068 && parts[1].y_start == 1068));
         std::atomic<unsigned> ready{0};
         std::atomic<bool> go{false};
-        std::thread pool[4];
-        for (uint32_t i = 0; i < 4; ++i) {
+        std::vector<std::thread> pool(count);
+        for (uint32_t i = 0; i < count; ++i) {
             pool[i] = std::thread([&,i]() {
                 ready.fetch_add(1);
                 while (!go.load()) std::this_thread::yield();
                 run(i);
             });
         }
-        while (ready.load() != 4) std::this_thread::yield();
+        while (ready.load() != count) std::this_thread::yield();
         go.store(true);
         for (auto &worker : pool) worker.join();
     } else {
@@ -263,10 +264,11 @@ int main() {
         frame(w,13,5,7,1,3,4);
         frame(w,17,8,16,0,0,8);
     }
+    frame(3200,2136,0,0,0,0,2,true);
     frame(3200,2136,0,0,0,0,4,true);
     stagedCases();
     std::puts("PASS_HALF_FB_6B codes=65536 reference=5M padded_tail_cases=57 "
               "negative=pass full=3200x2136 threads=4 byte_exact=1 "
-              "staged=1 publish_once=1 padded_dst=1 failed_bands=4 overlap=reject");
+              "staged=1 publish_once=1 padded_dst=1 failed_bands=4 overlap=reject two_worker_exact=1");
     return 0;
 }
