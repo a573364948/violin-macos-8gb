@@ -7,6 +7,7 @@ from read6f import HEADER
 from replay6f import render
 from stream6e import packet
 import writer6f
+import order6f
 
 KEYS='phase t rejected budget fatal count kind target poll reply startus replyus'.split()
 
@@ -42,6 +43,7 @@ def inspect(raw):
         for i in sorted(g):
             line=g[i]
             payload=line.split(b' event=',1)[1]
+            check(payload.strip(),'empty event')
             tag=payload.split()[0]
             if tag==b'earlydiag':
                 check(previous in (b'sample',b'writerdiag'),'unexpected early position')
@@ -49,6 +51,7 @@ def inspect(raw):
                 check(d['phase']==len(early)<3 and d['t']==due,'early placement')
                 if early:
                     old=early[-1]
+                    check(d['t']>=old['t']+5,'sampling interval')
                     check(all(old[k]<=d[k] for k in KEYS[1:6]),'decreasing')
                     if old['count']==d['count']:
                         check(all(old[k]==d[k] for k in KEYS[6:]),'published sample changed')
@@ -73,8 +76,7 @@ def inspect(raw):
             check(len(early)==3 and final,'incomplete')
             for d in early:
                 check(all(d[k]<=final[k] for k in ('count','budget','fatal')),'final count')
-                if d['count']==len(fences)>0:
-                    check(all(d[k]==fences[-1][k] for k in KEYS[6:]),'final sample')
+            check(order6f.sequence(early,fences),'final publication order')
         results.append((boot,early,due))
     return results
 
