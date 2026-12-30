@@ -1,18 +1,40 @@
 """Read-only incident preview. Keep interrupted, corrupt and complete boots separate."""
 from pathlib import Path
 import json,re,sys
-from lab6e import check
+from lab6e import check,clock
 from read6f import HEADER
 from stream6e import packet
 from stream6f import Feed
 from early6f import CounterRegression,inspect
+from timing6f import unpack
+from repeat6f import repeat
 
 def boot_report(lines):
+    if any(b' event=timediag ' in l for l in lines):
+        normal,samples,positions=unpack(lines)
+        try:
+            item=boot_report(normal)
+        except CounterRegression as exc:
+            raise CounterRegression(positions[exc.seq-1]) from exc
+        check(item['profile']=='early','timing needs early diagnostics')
+        stable=clock([packet(l)[3] for l in normal if b' event=anchor ' in l])
+        if item['closed']:
+            terminal=next(packet(l)[3]['t'] for l in reversed(normal) if b' event=sync ' in l)
+            check(samples[-1]['t']<=terminal,'timing after terminal')
+        if not stable and item['closed']:
+            for sample in samples:
+                for key in ('mean_ms','interval_ms','max_cpu_lease_ms'):
+                    sample.pop(key,None)
+        return dict(item,profile='timed',timing=samples,clock_verified=stable,
+                    timing_review=(item['closed'] and not stable) or any(d['busy'] or d['lost'] or d['nogate'] for d in samples))
+    repeated=[]
     block=b''.join(line+b'\n' for line in lines)
     if any(b' event=earlydiag ' in l or b' event=writerdiag ' in l for l in lines):
         b,events,due=inspect(block)[0]
         base=b['base']
         review=[f for _,f in b['writer'] if f]
+        if not review:
+            repeated=[repeat(d) for d,_ in b['writer']]
         gpu=None
         for line in lines:
             if b' event=sync ' in line:
@@ -32,7 +54,7 @@ def boot_report(lines):
         profile='6F-compatible'
     return dict(profile=profile,closed=base['closed'],first_display=base['first_failure_s'],
                 first_gpu_write=gpu,pending_gate=base['pending_gate_s'],pending_writer=pending,
-                pending_early=due,wait_samples=len(base['readwait']),writer_review=review,
+                pending_early=due,wait_samples=len(base['readwait']),writer_review=review,repeats=repeated,
                 early=[[d[k] for k in ('t','budget','fatal','count','kind')] for d in events])
 
 def report(raw):
@@ -73,7 +95,7 @@ def report(raw):
             item=dict(closed=False,invalid=True)
         out.append(dict(item,group=j))
     return dict(profile='preview',groups=out,tail=len(tail),unassigned=rejected,
-                uncertain=bool(rejected or any(r.get('invalid') or r.get('writer_review') for r in out)))
+                uncertain=bool(rejected or any(r.get('invalid') or r.get('writer_review') or r.get('timing_review') for r in out)))
 
 if __name__=='__main__':
     print(json.dumps(report(Path(sys.argv[1]).read_bytes()),separators=(',',':')))

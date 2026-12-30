@@ -26,6 +26,8 @@ def flags(d,r):
     if d['again']>d['cpu'] or d['againexpired']>min(d['again'],d['ct'],d['same']):out.append('repeat')
     if d['ended']+d['aborted']>min(d['wt'],d['same']):out.append('retired')
     if d['againexpired']+d['ended']+d['aborted']>d['same']:out.append('overlap')
+    if d['again'] and (not d['wt'] or d['same']<=d['againexpired']):out.append('missing worker mark')
+    if d['tailus'] and not (d['ended'] or d['aborted']):out.append('missing retirement')
     return out
 
 def inspect(raw):
@@ -77,7 +79,7 @@ def inject(raw):
             n=min(r['timeout'],r['wfail'])
             d=dict.fromkeys(FIELDS,0)
             d.update(t=r['t'],worker=n,cpu=n,wt=n-n//2,ct=n//2,same=n,
-                     again=n//2,againexpired=n//2,ended=n//2,tailus=8000*n)
+                     again=n//2,againexpired=n//2,ended=n//2,tailus=8000*(n//2))
             yield emit(encode(d))
 
 def tests(raw):
