@@ -25,13 +25,15 @@ def metrics(xs):
             round(100*sum(t>=1000 for t in xs)/len(xs),2)]
 
 
-def simulate(d,seed=6041):
+def simulate(d,seed=6041,engine=None):
     # Resample whole sessions, not individual frames. Isolate the 6D suffix.
     train=[waits(s) for s in d['sessions'][:31] if s[1][0]]
     test=[waits(s) for s in d['sessions'][31:38]]
     check(sum(map(len,train))==2030 and sum(map(len,test))==737,'baseline changed')
     rng=random.Random(seed)
-    sims=[metrics([t for session in rng.choices(train,k=7) for t in session]) for _ in range(500)]
+    draws=[rng.choices(range(len(train)),k=7) for _ in range(500)]
+    sims=(engine(train,draws) if engine else
+          [metrics([t for i in ids for t in train[i]]) for ids in draws])
     columns=[sorted(v) for v in zip(*sims)]
     middle=[median(x) for x in columns]
     observed=metrics(sum(test,[]))
