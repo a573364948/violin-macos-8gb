@@ -2,6 +2,14 @@
 
 [中文](README.md) · [Measurements](measurements.json) · [Offline check](check.py) · [16 reproducible controls](experiments/README.md)
 
+## 2026-12-30 · Finder and basic touch on hardware
+
+The 8 GB tablet displayed Finder and a tap opened Settings. Scrolling still shows horizontal bands and the tablet reboots. Stock Android A was restored. The staged presenter has only passed offline tests. No flashable release is available.
+
+**[Join development #4](https://github.com/a573364948/violin-macos-8gb/issues/4)** · [Hardware notes and timings](docs/progress-2026-12-30.md) · [Run the host tests](experiments/stage6b/)
+
+Help with display synchronization, GPU scheduling or test coverage is welcome. The older boot status below is historical.
+
 ## 2026-12-29 · [First hardware boot review (Chinese)](docs/progress-2026-12-29.md)
 
 The archived Android A cold and warm memory layouts agree. A verified boot_b backup does not establish a bootable Android B system. The minimal firmware requests a reset but does not select A. **No custom firmware has booted on the tablet. No flashable package is available.** The new review separates reset, slot choice, fresh boot evidence and Android recovery. The December 28 baseline follows.
