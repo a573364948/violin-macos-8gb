@@ -1,6 +1,7 @@
 """Blocked comparison with persistent workers. Host observations only."""
 import json
 import math
+import priority6e
 import os
 from pathlib import Path
 from statistics import median
@@ -55,10 +56,16 @@ def run():
         except ValueError:
             continue
         raise AssertionError('invalid timings accepted')
+    usb=json.loads(Path(__file__).with_name('history.json').read_bytes())['usb']
+    priority6e.tests(usb)
+    priority=priority6e.screen(result,usb)
+    print('PRIORITY_PASS',json.dumps(priority,separators=(',',':')))
     print('POOL_PASS 180 exact frames including warmup, 72 pairs, host only')
     print('POOL_RESULTS',json.dumps(result,separators=(',',':')))
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as f:
+            print('Full-height rows for another host comparison:',priority['repeat_on_host'] or 'none',
+                  '· no automatic driver change\n',file=f)
             print('### Four persistent workers · paired host observations\n',file=f)
             print('|Height|Input|Rows|Tiles|Min busy|Wins|Median paired ratio|',file=f)
             print('|--:|:--|--:|--:|--:|--:|--:|',file=f)

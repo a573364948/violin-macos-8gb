@@ -11,6 +11,8 @@ import sys
 import tempfile
 import time
 import cache6e
+import early6e
+import stream6e
 import transfer6e
 import fault6e
 import sim6e
@@ -86,6 +88,8 @@ if __name__=='__main__':
     start=time.perf_counter()
     subprocess.run([sys.executable,'-B',HERE/'history.py'],check=True,timeout=30)
     fault6e.run(count=10000 if args.deep else 1024)
+    stream6e.tests()
+    early6e.main()
     sim6e.main()
     summary(cache6e.main(),transfer6e.main())
     print('FAST_PASS seconds',round(time.perf_counter()-start,3),flush=True)
