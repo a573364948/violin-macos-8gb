@@ -28,6 +28,7 @@ def main():
         print(result)
         if result != EXPECTED:
             raise SystemExit("Unexpected framebuffer test output")
+    subprocess.run([sys.executable, "-B", ROOT / "ci/pool6e.py"], check=True, timeout=210)
     print("PASS_HOST_ONLY")
 
 
