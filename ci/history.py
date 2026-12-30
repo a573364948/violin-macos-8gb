@@ -32,7 +32,11 @@ def pair(events):
 
 
 def replay_window(run):
-    raw, packets, screen, memory, snapshots, reason, configured = run
+    require(len(run) in (7,8), "USB layout")
+    raw, packets, screen, memory, snapshots, reason, configured = run[:7]
+    if len(run)==8:
+        from lab6e import validate_projection
+        validate_projection(run[7])
     require(len(screen) == 4 and packets >= 6 and raw == RAW, "clock or coverage")
     inputs = []
     for i, (slot, n, hz, jobs, ok, failed, slow60, slow30, ticks, longest, *phases) in enumerate(screen):
@@ -55,7 +59,7 @@ def replay_window(run):
     require(bool(snapshots), "missing sync")
     for prev, curr in zip(snapshots, snapshots[1:]):
         require(all(x <= y for x, y in zip(prev, curr, strict=True)), "counter reversal")
-    return eligible
+    return eligible and (len(run)==7 or bool(run[7][1]))
 
 
 def validate_trial(trial):
@@ -117,7 +121,7 @@ def main(path):
     for run in d["usb"]:
         eligible = replay_window(run)
         results.update(eligible=int(eligible), packets=run[1], memory=sum(r[4] for r in run[3]),
-                       wrong_clock=int(run[-1] != run[0]))
+                       wrong_clock=int(run[6] != run[0]), diagnostics=int(len(run)==8))
         for row in run[2]:
             results.update(ok=row[4], failed=row[5], over60=row[6], over30=row[7])
         for i in range(4):
@@ -139,4 +143,3 @@ def main(path):
 
 if __name__ == "__main__":
     main(Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).with_name("history.json"))
-

@@ -18,7 +18,7 @@ def main():
     subprocess.run([sys.executable, "-B", ROOT / "check.py"], check=True, timeout=30)
     subprocess.run([sys.executable, "-B", ROOT / "ci/test_windows.py"], check=True, timeout=30)
     subprocess.run([sys.executable, '-B', ROOT / 'ci/test_replay.py'], check=True, timeout=30)
-    subprocess.run([sys.executable, "-B", ROOT / "ci/history.py"], check=True, timeout=30)
+    subprocess.run([sys.executable, "-B", ROOT / "ci/fast6e.py", "--search"], check=True, timeout=260)
     with tempfile.TemporaryDirectory() as folder:
         exe = Path(folder) / "half_fb"
         source = ROOT / "experiments/stage6b/test_half_fb.cpp"
