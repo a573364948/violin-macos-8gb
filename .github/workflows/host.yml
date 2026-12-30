@@ -1,0 +1,39 @@
+name: Violin host checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: host-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host:
+    name: ${{ matrix.os }} / ${{ matrix.cxx }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, cxx: g++, arch: X64}
+          - {os: ubuntu-24.04-arm, cxx: g++, arch: ARM64}
+          - {os: macos-15, cxx: clang++, arch: ARM64}
+    env:
+      CXX: ${{ matrix.cxx }}
+      EXPECT_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify runner and run portable checks
+        run: |
+          test "$RUNNER_ARCH" = "$EXPECT_ARCH"
+          "$CXX" --version
+          python3 -B ci/host.py
+          echo "PASS_HOST_ONLY $RUNNER_OS $RUNNER_ARCH $CXX $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

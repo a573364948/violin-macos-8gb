@@ -1,0 +1,32 @@
+"""Portable offline checks. Run from a clean public checkout with Python 3.10+."""
+import os
+import platform
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+EXPECTED = ("PASS_HALF_FB_6B codes=65536 reference=5M padded_tail_cases=57 "
+            "negative=pass full=3200x2136 threads=4 byte_exact=1 staged=1 "
+            "publish_once=1 padded_dst=1 failed_bands=4 overlap=reject")
+
+
+def main():
+    compiler = os.environ.get("CXX", "c++")
+    print(platform.system(), platform.machine(), compiler, flush=True)
+    subprocess.run([sys.executable, "-B", ROOT / "check.py"], check=True, timeout=30)
+    with tempfile.TemporaryDirectory() as folder:
+        exe = Path(folder) / "half_fb"
+        source = ROOT / "experiments/stage6b/test_half_fb.cpp"
+        subprocess.run([compiler, "-std=c++20", "-O2", "-pthread", source, "-o", exe],
+                       check=True, timeout=120)
+        result = subprocess.check_output([exe], text=True, timeout=90).strip()
+        print(result)
+        if result != EXPECTED:
+            raise SystemExit("Unexpected framebuffer test output")
+    print("PASS_HOST_ONLY")
+
+
+if __name__ == "__main__":
+    main()
