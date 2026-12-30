@@ -1,0 +1,51 @@
+name: Violin simulation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/simulation.yml'
+      - 'experiments/qemu_*'
+      - 'experiments/dxe_tpl_*'
+  pull_request:
+    paths:
+      - '.github/workflows/simulation.yml'
+      - 'experiments/qemu_*'
+      - 'experiments/dxe_tpl_*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sim-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run three Mu priority controls
+        shell: bash
+        run: |
+          rev=cfb93724a06ff86ff5ba971413368a7809ee42a5
+          mu="$RUNNER_TEMP/mu.git"
+          git init --bare "$mu"
+          git -C "$mu" fetch --depth=1 --no-tags https://github.com/microsoft/mu_basecore.git "$rev"
+          python3 -B experiments/dxe_tpl_proof.py --mu "$mu" | tee "$RUNNER_TEMP/mu.json"
+          python3 -c 'import json,sys; assert len(json.load(open(sys.argv[1]))["cases"]) == 3' "$RUNNER_TEMP/mu.json"
+          echo "Mu priority controls: 3 passed" >> "$GITHUB_STEP_SUMMARY"
+      - name: Install AArch64 emulation tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-arm clang llvm
+          qemu-system-aarch64 --version
+      - name: Run thirteen synthetic AArch64 controls
+        shell: bash
+        run: |
+          python3 -B experiments/qemu_proof.py | tee "$RUNNER_TEMP/qemu.json"
+          python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["cases_passed"] == 13' "$RUNNER_TEMP/qemu.json"
+          echo "QEMU TCG: 13 passed. Synthetic only. Commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
