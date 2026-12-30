@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import cache6e
 import fault6e
 import sim6e
 from lab6e import check
@@ -62,6 +63,7 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-B',HERE/'history.py'],check=True,timeout=30)
     fault6e.run(count=10000 if args.deep else 1024)
     sim6e.main()
+    cache6e.main()
     print('FAST_PASS seconds',round(time.perf_counter()-start,3),flush=True)
     if args.search:
         search()
