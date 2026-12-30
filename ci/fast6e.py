@@ -94,7 +94,7 @@ if __name__=='__main__':
     stream6e.tests()
     contract6e.tests()
     read6f.tests()
-    for name in ('writer6f.py','budget6f.py','replay6f.py','review6f.py','early6f.py','order6f.py','test_preview6f.py','gategrid6f.py','gatelag6f.py','repeat6f.py','test_timing6f.py','replay6g.py','limits6g.py','incidents6g.py','notice6g.py','window6g.py','test_outside6g.py','test_host6h.py','batch6h.py','archive6h.py','archive6i.py','window6j.py','search6j.py'):
+    for name in ('writer6f.py','budget6f.py','replay6f.py','review6f.py','early6f.py','order6f.py','test_preview6f.py','gategrid6f.py','gatelag6f.py','repeat6f.py','test_timing6f.py','replay6g.py','limits6g.py','incidents6g.py','notice6g.py','window6g.py','test_outside6g.py','test_host6h.py','batch6h.py','archive6h.py','archive6i.py','window6j.py','search6j.py','test_journal6j.py','bounds6j.py'):
         subprocess.run([sys.executable,'-B',HERE/name],check=True,timeout=20)
     edge6f.run()
     subprocess.run([sys.executable,'-B',HERE/'motion6e.py'],check=True,timeout=20)
