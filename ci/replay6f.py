@@ -61,6 +61,7 @@ def render(data):
     return b''.join(lines)
 
 def regression(data):
+    from stream6f import Feed
     check(data and project(render(data),True)==data,'round trip')
     closed=project(render(data))
     check(len(closed)==sum(b['closed'] for b in analyze(render(data))['boots']),'incomplete selected')
@@ -77,6 +78,9 @@ def regression(data):
                 for payload in [b' timeout=0',b' writer=4294967296']:
                     broken.append(raw.replace(line,line[:-1]+payload+b'\n'))
         for bad in broken:
+            try:Feed().update(bad)
+            except ValueError:pass
+            else:raise AssertionError('incremental accepted invalid stream')
             try:analyze(bad)
             except ValueError:count+=1
             else:raise AssertionError('invalid input accepted')

@@ -25,6 +25,7 @@ def flags(d,r):
     if d['wt']>d['worker'] or d['ct']>d['cpu']:out.append('entry')
     if d['again']>d['cpu'] or d['againexpired']>min(d['again'],d['ct'],d['same']):out.append('repeat')
     if d['ended']+d['aborted']>min(d['wt'],d['same']):out.append('retired')
+    if d['againexpired']+d['ended']+d['aborted']>d['same']:out.append('overlap')
     return out
 
 def inspect(raw):
@@ -107,6 +108,8 @@ def tests(raw):
         check(not flags(sample,dict(timeout=1,wfail=1)),'single exit')
     check(not flags(dict(d,worker=1,cpu=2,wt=1,ct=2,same=3,again=2,againexpired=2,
                          aborted=1,tailus=300000),dict(timeout=3,wfail=3)),'repeated CPU timeout')
+    check('overlap' in flags(dict(d,worker=1,cpu=1,wt=1,ct=1,same=1,changed=1,again=1,
+                                   againexpired=1,ended=1),dict(timeout=2,wfail=2)),'disjoint events')
     print('WRITER_PASS',len(lines),'synthetic packets',len(corrupt),'corruptions, 5 counter flags')
 if __name__=='__main__':
     from read6f import synthetic

@@ -94,7 +94,7 @@ if __name__=='__main__':
     stream6e.tests()
     contract6e.tests()
     read6f.tests()
-    for name in ('writer6f.py','budget6f.py','replay6f.py','review6f.py'):
+    for name in ('writer6f.py','budget6f.py','replay6f.py','review6f.py','early6f.py'):
         subprocess.run([sys.executable,'-B',HERE/name],check=True,timeout=20)
     edge6f.run()
     subprocess.run([sys.executable,'-B',HERE/'motion6e.py'],check=True,timeout=20)

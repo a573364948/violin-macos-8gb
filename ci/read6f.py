@@ -23,7 +23,21 @@ def details(line):
     return row
 
 
-def summarize(rows):
+def describe(r,rejected):
+    # Atomic loads can straddle increments. Never use category equality as a hard gate.
+    causes=sum(r[k] for k in ('budget','timeout','intr','other'))
+    exits=r['rfail']+r['wfail']
+    return dict(t=r['t'],stack_rejected=rejected,initial=[r['reader'],r['writer']],
+                        failed_at=[r['rfail'],r['wfail']],
+                        reasons=[r[k] for k in ('budget','timeout','intr','other')],
+                        wakes=r['wakes'],elapsed_us=r['totalus'],failure_us=r['failus'],
+                        blocked_writes=r['wrwait'],write_us=r['wrus'],
+                        review=exits!=causes or r['failus']>r['totalus'] or
+                        exits>r['reader']+r['writer'])
+
+
+def summarize(rows,with_gpu=False):
+    gpu=None
     normalized=[]
     diagnostics=[]
     times=[]
@@ -64,6 +78,7 @@ def summarize(rows):
         check(due is None,'missing readwait')
         _,_,name,data=packet(line)
         if name=='sync':
+            if gpu is None and data['gpu_failed']:gpu=data['t']
             times.append(data['t'])
             snaps.append([data[k] for k in ('t','write','done','waits','refused','wait_failed','gpu_failed')])
         if len(normalized)==0:
@@ -97,22 +112,15 @@ def summarize(rows):
         snaps.pop(-2)
     results=[]
     for r,(_,rejected) in zip(diagnostics,stack):
-        # Atomic loads can straddle increments. Never use category equality as a hard gate.
-        causes=sum(r[k] for k in ('budget','timeout','intr','other'))
-        exits=r['rfail']+r['wfail']
-        results.append(dict(t=r['t'],stack_rejected=rejected,initial=[r['reader'],r['writer']],
-                            failed_at=[r['rfail'],r['wfail']],
-                            reasons=[r[k] for k in ('budget','timeout','intr','other')],
-                            wakes=r['wakes'],elapsed_us=r['totalus'],failure_us=r['failus'],
-                            blocked_writes=r['wrwait'],write_us=r['wrus'],
-                            review=exits!=causes or r['failus']>r['totalus'] or
-                            exits>r['reader']+r['writer']))
-    return dict(packets=len(rows),closed=closed,base_precheck=precheck,first_failure_s=first_alert(snaps),
+        results.append(describe(r,rejected))
+    result=dict(packets=len(rows),closed=closed,base_precheck=precheck,first_failure_s=first_alert(snaps),
                 terminal_repeat=terminal_repeat,
                 pending_gate_s=stack[-1][0] if previous=='stackstat' else due,readwait=results)
+    if with_gpu:result['first_gpu_failure_s']=gpu
+    return result
 
 
-def analyze(raw):
+def analyze(raw,with_gpu=False):
     groups=defaultdict(dict)
     complete,_,tail=raw.rpartition(b'\n')
     for line in complete.splitlines():
@@ -125,7 +133,7 @@ def analyze(raw):
     result=[]
     for group in groups.values():
         check(sorted(group)==list(range(1,len(group)+1)),'gap')
-        result.append(summarize([group[i] for i in sorted(group)]))
+        result.append(summarize([group[i] for i in sorted(group)],with_gpu))
     return dict(trailing_bytes=len(tail),boots=result)
 
 
