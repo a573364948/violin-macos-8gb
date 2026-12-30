@@ -15,6 +15,7 @@ EXPECTED = ("PASS_HALF_FB_6B codes=65536 reference=5M padded_tail_cases=57 "
 def main():
     compiler = os.environ.get("CXX", "c++")
     print(platform.system(), platform.machine(), compiler, flush=True)
+    subprocess.run([sys.executable, "-B", ROOT / "ci/first6f.py"], check=True, timeout=90)
     subprocess.run([sys.executable, "-B", ROOT / "check.py"], check=True, timeout=30)
     subprocess.run([sys.executable, "-B", ROOT / "ci/test_windows.py"], check=True, timeout=30)
     subprocess.run([sys.executable, '-B', ROOT / 'ci/test_replay.py'], check=True, timeout=30)
