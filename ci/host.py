@@ -31,6 +31,7 @@ def main():
     subprocess.run([sys.executable, "-B", ROOT / "ci/pool6e.py"], check=True, timeout=210)
     subprocess.run([sys.executable, "-B", ROOT / "ci/cdf6e.py"], check=True, timeout=90)
     subprocess.run([sys.executable, "-B", ROOT / "ci/batch6e.py"], check=True, timeout=150)
+    subprocess.run([sys.executable, "-B", ROOT / "ci/test_sweep6e.py"], check=True, timeout=150)
     subprocess.run([sys.executable, "-B", ROOT / "ci/prefix6e.py"], check=True, timeout=150)
     print("PASS_HOST_ONLY")
 
