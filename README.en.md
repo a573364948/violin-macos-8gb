@@ -4,7 +4,7 @@
 
 ## 2026-12-30 · Finder and basic touch on hardware
 
-The 8 GB tablet displayed Finder and a tap opened Settings. Scrolling still shows horizontal bands and the tablet reboots. Stock Android A was restored. The staged presenter has only passed offline tests. No flashable release is available.
+The 8 GB tablet displayed Finder and a tap opened Settings. Scrolling still shows horizontal bands and the tablet reboots. Stock Android A was restored after 5M and 6A. Stage 6B passed offline tests and a hardware boot was requested. Results are pending. No flashable release is available.
 
 **[Join development #4](https://github.com/a573364948/violin-macos-8gb/issues/4)** · [Hardware notes and timings](docs/progress-2026-12-30.md) · [Run the host tests](experiments/stage6b/)
 
