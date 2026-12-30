@@ -1,9 +1,11 @@
 """Offline replay of numeric projections only. No driver calls or device access."""
 from collections import Counter
+from copy import deepcopy
 import json
 from pathlib import Path
 from statistics import median
 import sys
+from lab6e import check_times
 from test_windows import RAW, PLAN, assess
 from test_replay import budget
 
@@ -45,6 +47,7 @@ def replay_window(run):
         require(longest <= ticks <= longest*ok and max(phases) <= ticks, "tick totals")
         require((longest*60 > raw) == bool(slow60) and (longest*30 > raw) == bool(slow30),
                 "deadline inconsistent with longest")
+        check_times(ok,slow60,slow30,ticks,longest)
         inputs.append((n, hz, jobs, ok, failed))
     # Zero is an optimistic first-frame delay. This checks eligibility only.
     eligible = assess(configured, 0, inputs)
@@ -59,6 +62,11 @@ def replay_window(run):
     require(bool(snapshots), "missing sync")
     for prev, curr in zip(snapshots, snapshots[1:]):
         require(all(x <= y for x, y in zip(prev, curr, strict=True)), "counter reversal")
+    if len(run)==8 and run[7][1]:
+        require(eligible and reason==0 and len(memory)==4 and
+                all(r[4]==6 and not r[5] for r in memory) and
+                snapshots[-1][1]==snapshots[-1][2]>0 and not any(snapshots[-1][4:]),
+                "inconsistent diagnostic pass")
     return eligible and (len(run)==7 or bool(run[7][1]))
 
 
@@ -83,6 +91,39 @@ def rejected(fn, obj):
     except ValueError:
         return
     raise AssertionError("corrupt fixture accepted")
+
+
+def archive_faults(runs):
+    """Require each corruption to raise even when the real boot was already ineligible."""
+    counts=Counter()
+    for run in runs:
+        replay_window(run)
+        def inject(label,path,value):
+            bad=deepcopy(run)
+            target=bad
+            for k in path[:-1]:
+                target=target[k]
+            require(target[path[-1]]!=value,"ineffective mutation")
+            target[path[-1]]=value
+            rejected(replay_window,bad)
+            counts[label]+=1
+        for i,row in enumerate(run[2]):
+            inject('timebase',[2,i,2],24000000)
+            inject('jobs',[2,i,3],row[3]+1)
+            inject('phase',[2,i,10],row[8]+1)
+            if row[4]>1:
+                # Leave a plausible maximum but no ticks for the other successful jobs.
+                inject('sum',[2,i,8],row[9])
+        for i in range(len(run[3])):
+            inject('extent',[3,i,8],3200*256*4-1)
+        if len(run[4])>1:
+            inject('sync',[4,0,0],run[4][1][0]+1)
+        if len(run)==8:
+            inject('cache',[7,2,0,2],2**64)
+            inject('samples',[7,3,8],len(run[7][4])+1)
+            if not run[7][1] and (run[5] or any(not r[4] or r[5] for r in run[2])):
+                inject('false_pass',[7,1],1)
+    return counts
 
 
 def main(path):
@@ -138,6 +179,23 @@ def main(path):
     for proc, exc, term in d["ips"]:
         require((proc == 0 and not exc and not term) or
                 (proc in (1,2) and exc in (1,2,3) and term in (1,2,3)), "unknown report")
+    require(len(d["sessions"])>=44 and sum(x[1][0] for x in d["sessions"][38:44])==775 and
+            "censored" in d and len(d["trials"])>=25 and len(d["frames"])>=19 and
+            len(d["guards"])>=60 and len(d["markers"])>=28,"lost 6E evidence")
+    if "censored" in d:
+        require(d["censored"]==[[21,38400000,[0,5,10,15,20,25],[27,27,8,8],28]],
+                "unknown partial capture")
+        require(len(d["usb"])>=18 and all(len(v)==8 and v[1]==85 for v in d["usb"][12:18]),
+                "6E complete coverage")
+        # Censored observations must not enter the timing model as a seventh boot.
+        for row in d["censored"]:
+            rejected(replay_window,row)
+        from fault6e import fixture
+        from lab6e import parse
+        rejected(parse,''.join(fixture()[:d["censored"][0][0]]).encode())
+        print("CENSORED_PASS",len(d["censored"]),"partial boots excluded")
+    faults=archive_faults(d["usb"])
+    print("ARCHIVE_FAULT_PASS", sum(faults.values()),dict(faults))
     print("HISTORY_PASS", {k:len(v) for k,v in d.items()}, dict(results), "overlap_ms", overlap)
 
 

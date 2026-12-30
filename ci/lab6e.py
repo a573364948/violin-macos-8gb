@@ -65,6 +65,21 @@ def clock(anchors):
     return low <= high and anchors[0]['upns'] > ((anchors[0]['raw0']+anchors[0]['raw1'])//2-first)*NS//HZ
 
 
+def check_times(n, slow60, slow30, total, peak):
+    """Feasible integer tick sum with at least one observation equal to peak."""
+    a, b = HZ//60, HZ//30
+    check(0 <= slow30 <= slow60 <= n and (peak > a)==bool(slow60)
+          and (peak > b)==bool(slow30) and (peak > 0)==bool(n), 'timing bins')
+    if not n:
+        check(peak==total==0, 'empty timing')
+        return
+    fast, middle = n-slow60, slow60-slow30
+    low = fast + middle*(a+1) + slow30*(b+1)
+    low += peak - (b+1 if slow30 else a+1 if slow60 else 1)
+    high = fast*min(peak,a) + middle*min(peak,b) + slow30*peak
+    check(low <= total <= high, 'impossible duration sum')
+
+
 def analyze(rows):
     check(sorted(rows)==list(range(1,len(rows)+1)), 'gap')
     groups = defaultdict(list)
@@ -109,6 +124,7 @@ def analyze(rows):
               max(b[v] for v in ('lease','flush','convert','present'))<=b['total'], 'counter')
         for fps in (30,60):
             check((b['longest']*fps>HZ)==bool(b['over'+str(fps)]), 'threshold')
+        check_times(ok,b['over60'],b['over30'],b['total'],b['longest'])
         screen.append([ok,b['failed'],b['over60'],b['over30'],round(b['total']*1000/HZ/ok,4) if ok else None])
     check(len(screen)==4, 'windows')
     for i,b in enumerate(groups['memory']):

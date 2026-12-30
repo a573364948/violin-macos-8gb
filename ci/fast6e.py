@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import cache6e
+import transfer6e
 import fault6e
 import sim6e
 from lab6e import check
@@ -54,6 +55,29 @@ def search():
                 print('|{workers}|{rows}|{policy}|{median_ms}|{max_ms}|{paired_wins}/5|'.format(**x),file=f)
 
 
+def summary(cache, transfer):
+    if not os.getenv('GITHUB_STEP_SUMMARY') or not cache['boots']:
+        return
+    def fmt(v):
+        return '—' if v is None else f'{v:.2f}'
+    with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as f:
+        print('### 6D → 6E · same-slot replay ·',cache['boots'],'boots\n',file=f)
+        print('|Task|Slot|Workers|Valid groups|OK|Failed|Forecast ms|Observed ms|MdAPE %|Worst %|',file=f)
+        print('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|',file=f)
+        for key, rows in transfer.items():
+            for row in rows:
+                fields=[key,row['slot'],row['workers'],row['test_n'],row['ok'],row['failed']]
+                fields.extend(fmt(row[k]) for k in ('predicted_ms','observed_ms','mdape','worst_ape'))
+                print('|'+ '|'.join(map(str, fields))+'|',file=f)
+        print('\nSuccessful job times only. No physical FPS or cross-slot speed claim.\n',file=f)
+        print('|Cache path|Groups from boot 5|Calls WAPE %|Objects WAPE %|Requested bytes WAPE %|',file=f)
+        print('|---|---:|---:|---:|---:|',file=f)
+        for i,path in enumerate(cache.get('paths',[])):
+            values=path.get('from_boot5_wape') or [None]*3
+            print(f"|{i}|{path.get('from_boot5_n',0)}|"+'|'.join(map(fmt,values))+'|',file=f)
+        print(file=f)
+
+
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('--search',action='store_true')
@@ -63,7 +87,7 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-B',HERE/'history.py'],check=True,timeout=30)
     fault6e.run(count=10000 if args.deep else 1024)
     sim6e.main()
-    cache6e.main()
+    summary(cache6e.main(),transfer6e.main())
     print('FAST_PASS seconds',round(time.perf_counter()-start,3),flush=True)
     if args.search:
         search()
