@@ -164,7 +164,7 @@ def test():
     assert count==4480
     print('SCHEDULE6K_GUARD_PASS',count)
 
-def varied():
+def raw_orders():
     # Keep the peak last so every reconstructed start stays inside the slot.
     rows=[ws[i] for ws in b.archived() for i in (0,3)]
     for style in ('balanced','packed'):
@@ -179,8 +179,12 @@ def varied():
                     head=[head[i//2] if i%2==0 else head[-(i//2)-1] for i in range(len(head))]
                 assert sorted(head)==sorted(frames[:-1])
                 groups.append(head+frames[-1:])
-            for speed in (1000,1500,2000):
-                yield (style,order,speed),[[((prep*1000+384*speed-1)//(384*speed),(copy+383)//384)
+            yield (style,order),groups
+
+def varied(speeds=(1000,1500,2000)):
+    for (style,order),groups in raw_orders():
+        for speed in speeds:
+            yield (style,order,speed),[[((prep*1000+384*speed-1)//(384*speed),(copy+383)//384)
                                            for prep,copy in frames] for frames in groups]
 
 def scenarios():
