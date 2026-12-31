@@ -54,3 +54,43 @@ for i in range(1,9):
         count+=1
 assert count==49
 print('GPU6X_SYNTHETIC_PASS',count,'terminal cases',len(full),'prefixes hardware=0')
+
+# A closed service journal alone does not prove that the GPU window opened.
+from gate6x import classify
+
+def marker(n,part,reason=1):
+    values=[0]*15
+    if part==0:values[0]=1
+    if part==8:values[14]=reason
+    return line(n,"motion part="+str(part)+" "+" ".join(
+        f"m{i}={v}" for i,v in enumerate(values)))
+
+def reject(b):
+    try:classify(b)
+    except ValueError:return
+    raise AssertionError("unexpected acceptance")
+
+launch=marker(2,0)
+terminal=marker(3,8,5)
+prefix=start+launch+terminal
+def shift(b):
+    return b"".join(line(i+4,x.split(b"event=")[1].decode())
+                    for i,x in enumerate(b.splitlines()))
+assert classify(start+end(2))["state"]=="motion_terminal_missing"
+assert classify(start+launch+end(3))["state"]=="motion_terminal_missing"
+assert classify(start+launch)["state"]=="unclosed_no_gpu"
+assert classify(prefix+end(4))["state"]=="motion_terminal_seen_no_gpu"
+assert classify(prefix+end(4))["motion_reason"]==5
+assert classify(prefix+shift(raw)+end(14))["state"]=="offscreen_rows_complete"
+assert classify(prefix+shift(rows[0])+end(5))["state"]=="partial"
+for i in range(1,9):
+    for s in range(3 if i==1 else 4,10):
+        diag=classify(prefix+shift(b"".join(rows[:i])+row(i,s))+end(i+5))
+        assert diag["state"]=="failed" and diag["failure"] and not diag["physical_scanout_confirmed"]
+for bad in [full, start+end(3), start+launch+marker(3,0)+end(4),
+            prefix+end(4).replace(b"reason=0",b"reason=3"),
+            prefix+shift(rows[0])+marker(5,1)+end(6),
+            start+launch+marker(3,8,14)+end(4), prefix.replace(b"m0=1",b"m0=2"),
+            prefix.replace(b"38400000",b"24000000"),prefix+end(4)[:-1]]:
+    reject(bad)
+print("GATE6X_SYNTHETIC_PASS 49 failures, 9 rejected streams, hardware=0")
