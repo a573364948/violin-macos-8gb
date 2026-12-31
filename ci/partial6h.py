@@ -10,8 +10,8 @@ def partial(raw):
     check(not r['uncertain'] and not r['tail'] and not g['closed'] and g.get('timing'),'not timed partial')
     check(all('mean_ms' not in d for d in g['timing']),'partial converted')
     return r
-def project(raw):
-    original=partial(raw)
+def project(raw, validate=partial):
+    original=validate(raw)
     base=[]
     adds=[]
     for i,l in enumerate(raw.splitlines(),1):
@@ -33,7 +33,7 @@ def project(raw):
             base.append(l)
     rows,=replay6f.project(sequence(base),True)
     data=[rows,adds]
-    check(partial(render(data))==original,'changed projection')
+    check(validate(render(data))==original,'changed projection')
     return data
 def render(data):
     rows,adds=data
