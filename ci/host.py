@@ -49,6 +49,7 @@ def main():
     subprocess.run([sys.executable, '-B', ROOT / 'ci/bench6k.py'], check=True, timeout=120)
     subprocess.run([sys.executable, '-B', ROOT / 'ci/cadence6k.py'], check=True, timeout=100)
     subprocess.run([sys.executable, '-B', ROOT / 'ci/native6k.py'], check=True, timeout=130)
+    subprocess.run([sys.executable, '-B', ROOT / 'ci/test_gpu6x.py'], check=True, timeout=30)
     print("PASS_HOST_ONLY")
 
 
