@@ -1,4 +1,5 @@
 """Cross-check the published sample only. No device, firmware or network access."""
+import csv
 import json
 from pathlib import Path
 
@@ -264,5 +265,22 @@ def check_experiments(directory):
     print("Reference outputs | 13 synthetic QEMU controls and 3 host priority cases")
 
 
+def check_s9():
+    path = Path(__file__).parent / "docs" / "s9-frames.csv"
+    with path.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    require([int(r["seconds"]) for r in rows] == list(range(0, 126, 5)), "S9 timeline")
+    for run, expected in [(15, 8487), (23, 9393)]:
+        frames = {int(r["seconds"]): int(r[f"run{run}_frames"]) for r in rows}
+        steps = [(frames[t] - frames[t - 5], t) for t in range(5, 126, 5)]
+        require(frames[0] == 0 and min(steps)[0] >= 0, "S9 counter reset")
+        delta = frames[125] - frames[50]
+        require(delta == expected, f"run{run} 75s delta")
+        if run == 23:
+            require(max(steps) == (667, 100), "run23 peak interval")
+        print(f"S9 run{run} | 50-125s: {delta / 75:.2f} fps | best 5s: {max(steps)[0] / 5:.2f} fps")
+
+
 if __name__ == "__main__":
     check(json.loads(Path(__file__).with_name("measurements.json").read_text(encoding="utf-8")))
+    check_s9()

@@ -2,6 +2,16 @@
 
 [中文](README.md) · [Measurements](measurements.json) · [Offline check](check.py) · [16 reproducible controls](experiments/README.md)
 
+## 2027-01-02 · 144 Hz panel timing and 125.24 desktop frames/s over 75 seconds
+
+The 8 GB tablet switched from 120 to 144 Hz under macOS 27.3. Hardware timing measured **144.335 Hz**. Over seconds 50–125, the desktop counter averaged 113.16 frames/s in run15 and **125.24 frames/s** in run23. The best five seconds averaged 133.40 frames/s. A separate framebuffer counter recorded 112.44 flips/s over seconds 35–125.
+
+The trial had a 180-second limit. Stock Android A was verified after recovery. Adaptive refresh is in development. Long sessions and tear-free output remain unverified. No flashable release is available.
+
+[Hardware notes and methodology](docs/progress-2027-01-02.md#english) · [Five-second samples](docs/s9-frames.csv) · [Join development #4](https://github.com/a573364948/violin-macos-8gb/issues/4)
+
+## Earlier results
+
 ## 2026-12-30 · Finder and basic touch on hardware
 
 The 8 GB tablet displayed Finder and a tap opened Settings. Scrolling still shows horizontal bands and the tablet reboots. Stock Android A was restored after 5M and 6A. Stage 6B passed offline tests and a hardware boot was requested. Results are pending. No flashable release is available.
