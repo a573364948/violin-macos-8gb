@@ -12,9 +12,10 @@
 namespace {
 using Bytes = std::vector<uint8_t>;
 uint8_t oldTable[32768], codes[65536];
+char sequence[96]; // Set before starting workers, unchanged until all join.
 
 #define CHECK(expr) do { if (!(expr)) { \
-    std::fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #expr); \
+    std::fprintf(stderr, "FAIL %s:%d: %s%s\n", __FILE__, __LINE__, #expr, sequence); \
     std::abort(); \
 } } while (0)
 
@@ -172,18 +173,26 @@ void stagedCases() {
             std::memcpy(src.data()+y*ss+x*8u, rgba, sizeof(rgba));
         }
     }
-    oldRows(reference.data()+guard,row,src.data(),ss,w,h);
     ViolinFbBand parts[VIOLIN_FASTFB_MAX_WORKERS] = {};
     CHECK(violin_fastfb_split_bands(h,workers,parts) == workers);
     for (uint32_t i = 0; i < workers; ++i)
         CHECK(parts[i].y_start == 534u*i && parts[i].y_count == 534u);
 
-    auto run = [&](size_t ds, uint32_t held, uint32_t bad) {
+    auto run = [&](size_t ds, uint32_t held, uint32_t bad, bool reset = true) {
         const bool good = bad == workers;
         const size_t dl = (h-1u)*ds + row;
-        std::memset(stage.data(),0x69,stage.size());
-        std::memset(screen.data(),0xa5,screen.size());
-        std::memset(expected.data(),0xa5,expected.size());
+        if (reset) {
+            std::memset(stage.data(),0x69,stage.size());
+            std::memset(reference.data(),0x69,reference.size());
+            std::memset(screen.data(),0xa5,screen.size());
+            std::memset(expected.data(),0xa5,expected.size());
+        }
+        // A rejected band must retain its previous pixels, including on a reused stage.
+        for (uint32_t i = 0; i < workers; ++i) {
+            if (i == bad) continue;
+            const size_t y = parts[i].y_start;
+            oldRows(reference.data()+guard+y*row,row,src.data()+y*ss,ss,w,parts[i].y_count);
+        }
         std::atomic<unsigned> remaining{workers}, decisions{0}, published{0};
         std::atomic<bool> failed{false}, releaseHeld{false};
         std::thread pool[workers];
@@ -217,14 +226,10 @@ void stagedCases() {
         for (auto &worker : pool) worker.join();
         CHECK(remaining.load() == 0 && decisions.load() == 1);
         CHECK(published.load() == unsigned(good));
+        CHECK(stage == reference);
         if (good) {
-            CHECK(stage == reference);
             for (uint32_t y = 0; y < h; ++y)
                 std::memcpy(expected.data()+guard+y*ds,reference.data()+guard+y*row,row);
-        } else {
-            const size_t start = guard + parts[bad].y_start*row;
-            for (size_t k = start; k < start + parts[bad].y_count*row; ++k)
-                CHECK(stage[k] == 0x69);
         }
         CHECK(screen == expected); // both guards, padding and all bytes beyond dl
     };
@@ -232,6 +237,26 @@ void stagedCases() {
     run(row+pad,0,workers);
     for (uint32_t bad = 0; bad < workers; ++bad)
         run(row, bad == 0 ? bad : bad-1u, bad);
+
+    // A publishes, B loses one band, C recovers. Change red at every pixel,
+    // retaining the original row and column patterns in green and blue.
+    constexpr uint16_t red[] = {0x0000, 0x3800, 0x3c00};
+    for (uint32_t bad = 0; bad < workers; ++bad) {
+        for (uint32_t last = 0; last < workers; ++last) {
+            for (size_t ds : {row, row+pad}) {
+                for (uint32_t f = 0; f < 3; ++f) {
+                    const uint32_t held = (last + f + workers - 1) % workers;
+                    std::snprintf(sequence,sizeof(sequence),
+                        " [frame=%c badB=%u lastB=%u held=%u stride=%zu]",
+                        'A'+int(f),bad,last,held,ds);
+                    for (size_t k = 0; k < sl; k += 8)
+                        std::memcpy(src.data()+k,&red[f],sizeof(red[f]));
+                    run(ds,held,f == 1 ? bad : workers,f == 0);
+                }
+            }
+        }
+    }
+    sequence[0] = '\0';
 
     // Reject even a fully converted but uncommitted frame. Neither buffer may
     // change on any error. Overlap in either direction also covers aliasing
